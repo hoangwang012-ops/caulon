@@ -909,9 +909,9 @@ function resizeCanvas() {
 }
 
 function getBeltSlotX(slotIdx, totalSlots) {
-  const pad = 26;
-  const usableW = Math.max(120, belt.w - pad * 2);
-  const maxStep = Math.min(82, usableW / Math.max(1, totalSlots));
+  const pad = 32;
+  const usableW = Math.max(150, belt.w - pad * 2);
+  const maxStep = Math.min(104, usableW / Math.max(1, totalSlots));
   const totalSpan = maxStep * totalSlots;
   const startX = belt.x + (belt.w - totalSpan) / 2 + maxStep / 2;
   return startX + slotIdx * maxStep;
@@ -960,14 +960,15 @@ function loadSentenceAt(ptr) {
   belt.rollerOffset = 0;
   belt.cans = [];
 
-  // Build cans for each word in targetWords, shuffled across 2 or 3 trucks
+  // Build cans for each word in targetWords, shuffled across 2 or 3 trucks (125% scale)
+  const SCALE = 1.25;
   const allCans = shuffleCopy(targetWords.map((word, orderIdx) => ({
     word,
     orderIdx,
     color: CAN_PALETTE[orderIdx % CAN_PALETTE.length],
     onTruck: true,
-    w: Math.max(46, Math.min(68, 28 + word.length * 5.2)),
-    h: 44
+    w: Math.round(Math.max(46, Math.min(68, 28 + word.length * 5.2)) * SCALE),
+    h: Math.round(44 * SCALE)
   })));
 
   const numTrucks = targetWords.length <= 4 ? 2 : 3;
@@ -980,10 +981,10 @@ function loadSentenceAt(ptr) {
   let cursorX = Math.max(90, m.w * 0.18);
   buckets.forEach((cansGroup, tIdx) => {
     if (!cansGroup.length) return;
-    const canGap = 6;
+    const canGap = Math.round(6 * SCALE);
     const totalCansW = cansGroup.reduce((acc, c) => acc + c.w, 0) + canGap * (cansGroup.length - 1);
-    const bedW = Math.max(116, totalCansW + 24);
-    const cabW = 46;
+    const bedW = Math.max(Math.round(116 * SCALE), totalCansW + Math.round(24 * SCALE));
+    const cabW = Math.round(46 * SCALE);
     const tr = {
       id: tIdx + 1,
       name: `XE ${tIdx + 1}`,
@@ -997,7 +998,7 @@ function loadSentenceAt(ptr) {
       cans: cansGroup
     };
     trucks.push(tr);
-    cursorX += tr.totalW + Math.max(44, m.w * 0.14);
+    cursorX += tr.totalW + Math.max(55, m.w * 0.15);
   });
 
   selectedTruckId = trucks.length ? trucks[0].id : null;
@@ -1177,9 +1178,9 @@ function undoLastCan() {
   const targetTruck = trucks.find(t => t.id === selectedTruckId) || trucks[0];
   if (targetTruck) {
     targetTruck.cans.push(lastCan);
-    const canGap = 6;
+    const canGap = 8;
     const totalCansW = targetTruck.cans.reduce((acc, c) => acc + c.w, 0) + canGap * (targetTruck.cans.length - 1);
-    targetTruck.bedW = Math.max(116, totalCansW + 24);
+    targetTruck.bedW = Math.max(145, totalCansW + 30);
     targetTruck.totalW = targetTruck.cabW + targetTruck.bedW;
   }
   updateBeltButtonState();
@@ -1235,7 +1236,7 @@ canvas.addEventListener("pointerdown", (e) => {
 
   // Check if user clicked on a truck
   for (const tr of trucks) {
-    if (px >= tr.x - 8 && px <= tr.x + tr.totalW + 8 && py >= tr.y - 66 && py <= tr.y + 34) {
+    if (px >= tr.x - 10 && px <= tr.x + tr.totalW + 10 && py >= tr.y - 88 && py <= tr.y + 42) {
       selectTruck(tr);
       // If hook is idle and user tapped directly on a specific can on that truck, align hook to that can
       for (const c of tr.cans) {
@@ -1340,31 +1341,32 @@ function drawCan(can, cx, cy) {
   grad.addColorStop(1, can.color.rim);
 
   ctx.fillStyle = grad;
-  drawRoundRect(ctx, x, y, w, h, 7);
+  drawRoundRect(ctx, x, y, w, h, 9);
   ctx.fill();
 
   // Top & bottom metallic rims
   ctx.fillStyle = "#e2e8f0";
-  drawRoundRect(ctx, x - 1, y - 2, w + 2, 5, 2.5);
+  drawRoundRect(ctx, x - 1.5, y - 2.5, w + 3, 6, 3);
   ctx.fill();
-  drawRoundRect(ctx, x - 1, y + h - 3, w + 2, 5, 2.5);
+  drawRoundRect(ctx, x - 1.5, y + h - 3.5, w + 3, 6, 3);
   ctx.fill();
 
   // Pull tab ring on top for hook visual
   ctx.strokeStyle = "#f8fafc";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(cx, y - 5, 4.5, 0, Math.PI * 2);
+  ctx.arc(cx, y - 6, 5.5, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Dark label band with English word
-  const bandH = 22;
+  // Dark label band with English word (scaled 125% for larger, clearer text)
+  const bandH = 28;
   const bandY = y + (h - bandH) / 2;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+  ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
   ctx.fillRect(x + 2, bandY, w - 4, bandH);
 
-  let fontSize = canvas.width < 600 ? 12 : 13.5;
-  if (can.word.length >= 8) fontSize -= 1.5;
+  let fontSize = canvas.width < 600 ? 15 : 17.5;
+  if (can.word.length >= 8) fontSize -= 2;
+  if (can.word.length >= 11) fontSize -= 1.5;
   ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
@@ -1378,83 +1380,83 @@ function drawTruck(tr, isSelected) {
   ctx.save();
   const roadY = tr.y;
   const cabX = tr.x;
-  const cabY = roadY - 54;
+  const cabY = roadY - 68;
   const bedX = tr.x + tr.cabW;
-  const bedY = roadY - 22;
+  const bedY = roadY - 28;
 
-  // Selection halo & badge
+  // Selection halo & badge (125% scale)
   if (isSelected) {
     ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 4]);
-    drawRoundRect(ctx, tr.x - 8, roadY - 76, tr.totalW + 16, 94, 14);
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([7, 5]);
+    drawRoundRect(ctx, tr.x - 10, roadY - 96, tr.totalW + 20, 118, 16);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // Truck cargo bed (flatbed + side rail)
+  // Truck cargo bed (flatbed + side rail, 125% scale)
   ctx.fillStyle = tr.palette.bed;
-  drawRoundRect(ctx, bedX, bedY, tr.bedW, 14, 4);
+  drawRoundRect(ctx, bedX, bedY, tr.bedW, 18, 5);
   ctx.fill();
   ctx.fillStyle = tr.palette.stripe;
-  ctx.fillRect(bedX + 2, bedY + 3, tr.bedW - 4, 4);
+  ctx.fillRect(bedX + 3, bedY + 4, tr.bedW - 6, 5);
 
   // Back guard of flatbed
   ctx.fillStyle = "#334155";
-  drawRoundRect(ctx, bedX + tr.bedW - 7, bedY - 26, 7, 30, 3);
+  drawRoundRect(ctx, bedX + tr.bedW - 9, bedY - 32, 9, 38, 4);
   ctx.fill();
 
-  // Truck cab (facing left)
+  // Truck cab (facing left, 125% scale)
   ctx.fillStyle = tr.palette.cab;
   ctx.beginPath();
-  ctx.moveTo(cabX + 12, cabY);
+  ctx.moveTo(cabX + 15, cabY);
   ctx.lineTo(cabX + tr.cabW, cabY);
-  ctx.lineTo(cabX + tr.cabW, roadY - 8);
-  ctx.lineTo(cabX, roadY - 8);
-  ctx.lineTo(cabX, cabY + 18);
+  ctx.lineTo(cabX + tr.cabW, roadY - 10);
+  ctx.lineTo(cabX, roadY - 10);
+  ctx.lineTo(cabX, cabY + 22);
   ctx.closePath();
   ctx.fill();
 
   // Windshield
   ctx.fillStyle = "#bae6fd";
   ctx.beginPath();
-  ctx.moveTo(cabX + 14, cabY + 6);
-  ctx.lineTo(cabX + 30, cabY + 6);
-  ctx.lineTo(cabX + 30, cabY + 22);
-  ctx.lineTo(cabX + 5, cabY + 22);
+  ctx.moveTo(cabX + 18, cabY + 8);
+  ctx.lineTo(cabX + 38, cabY + 8);
+  ctx.lineTo(cabX + 38, cabY + 28);
+  ctx.lineTo(cabX + 6, cabY + 28);
   ctx.closePath();
   ctx.fill();
 
   // Headlight beam (pointing left)
   ctx.fillStyle = "#fef08a";
-  ctx.fillRect(cabX - 2, roadY - 20, 4, 7);
+  ctx.fillRect(cabX - 3, roadY - 25, 5, 9);
 
   // Truck label tag
-  ctx.fillStyle = isSelected ? "#facc15" : "rgba(255,255,255,0.85)";
-  drawRoundRect(ctx, cabX + 6, roadY - 30, 34, 15, 4);
+  ctx.fillStyle = isSelected ? "#facc15" : "rgba(255,255,255,0.88)";
+  drawRoundRect(ctx, cabX + 8, roadY - 38, 42, 19, 5);
   ctx.fill();
   ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 10px sans-serif";
+  ctx.font = "bold 12px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(tr.name, cabX + 23, roadY - 22);
+  ctx.fillText(tr.name, cabX + 29, roadY - 28);
 
-  // Wheels
-  const wheelXs = [cabX + 18, bedX + 24, bedX + tr.bedW - 22];
+  // Wheels (125% scale)
+  const wheelXs = [cabX + 22, bedX + 30, bedX + tr.bedW - 28];
   wheelXs.forEach(wx => {
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(wx, roadY - 4, 11, 0, Math.PI * 2);
+    ctx.arc(wx, roadY - 5, 14, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#94a3b8";
     ctx.beginPath();
-    ctx.arc(wx, roadY - 4, 5, 0, Math.PI * 2);
+    ctx.arc(wx, roadY - 5, 6.5, 0, Math.PI * 2);
     ctx.fill();
   });
 
   // Draw cans standing on the cargo bed
   const activeCans = tr.cans.filter(c => c.onTruck);
-  const canGap = 6;
+  const canGap = 8;
   const totalW = activeCans.reduce((acc, c) => acc + c.w, 0) + Math.max(0, activeCans.length - 1) * canGap;
   let cx = bedX + (tr.bedW - totalW) / 2;
   activeCans.forEach(can => {
