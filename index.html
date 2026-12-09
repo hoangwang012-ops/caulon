@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>CÂU LON XẾP CÂU TIẾNG ANH — 1020 Câu</title>
+<style>
+  :root {
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --text: #0f172a;
+    --muted: #475569;
+    --card: rgba(255, 255, 255, 0.95);
+    --border: rgba(15, 23, 42, 0.14);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0f172a;
+    color: var(--text);
+  }
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100%;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  #topbar {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 12px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 20px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+  }
+  .badge.score {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: rgba(22, 163, 74, 0.25);
+  }
+  .badge.timer {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.3);
+  }
+  .badge.timer.urgent {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: rgba(220, 38, 38, 0.35);
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    cursor: pointer;
+    background: #ffffff;
+    color: var(--text);
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary-dark);
+  }
+  button.primary:hover {
+    background: var(--primary-dark);
+  }
+  button.success {
+    background: var(--success);
+    color: #fff;
+    border-color: #15803d;
+  }
+  button.warn {
+    background: var(--warn);
+    color: #fff;
+    border-color: #b45309;
+  }
+  button.skip-penalty {
+    background: #dc2626;
+    color: #fff;
+    border-color: #991b1b;
+  }
+  .modal-banner.skip-answer {
+    border-color: #ef4444;
+  }
+  .skip-answer-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #b91c1c;
+    margin-bottom: 6px;
+  }
+  .skip-answer-box {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  #hintbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid var(--border);
+    font-size: 20px;
+    z-index: 9;
+  }
+  #viMeaning {
+    font-weight: 800;
+    color: #0f172a;
+  }
+  #subHint {
+    font-size: 20px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  #stageWrap {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 160px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #mobileControls {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    z-index: 12;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    padding: 9px 14px;
+    font-size: 20px;
+    font-weight: 800;
+    border-radius: 12px;
+    border: none;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+  }
+  .ctrl-btn.move {
+    background: #334155;
+  }
+  .ctrl-btn.drop {
+    background: #0284c7;
+  }
+  .ctrl-btn.belt {
+    background: #64748b;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+  .ctrl-btn.belt.ready {
+    background: #16a34a;
+    animation: pulseBelt 0.9s infinite alternate;
+  }
+  @keyframes pulseBelt {
+    from { transform: scale(1); box-shadow: 0 0 0 rgba(34,197,94,0.4); }
+    to { transform: scale(1.04); box-shadow: 0 0 14px rgba(34,197,94,0.85); }
+  }
+
+  #startOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 28;
+  }
+  #startOverlay.hidden {
+    display: none;
+  }
+  .start-card {
+    width: min(94%, 460px);
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 22px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.32);
+    border: 2px solid rgba(2, 132, 199, 0.25);
+  }
+  .start-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0369a1;
+    margin-bottom: 8px;
+  }
+  .start-desc {
+    font-size: 17px;
+    color: #334155;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    text-align: left;
+    background: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  .start-status {
+    font-size: 17px;
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 8px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #btnStartGame {
+    font-size: 16px;
+    font-weight: 800;
+    padding: 12px 24px;
+    border-radius: 14px;
+    width: 100%;
+  }
+
+  .modal-banner {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92%, 470px);
+    background: rgba(255, 255, 255, 0.97);
+    border: 2px solid #22c55e;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    border-radius: 20px;
+    padding: 18px 20px;
+    text-align: center;
+    z-index: 25;
+    animation: popIn 0.22s ease-out;
+  }
+  .modal-banner.show {
+    display: block;
+  }
+  .modal-banner.timeout {
+    border-color: #f59e0b;
+  }
+  @keyframes popIn {
+    from { transform: translate(-50%, -44%) scale(0.92); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+  .celeb-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #15803d;
+    margin-bottom: 6px;
+  }
+  .timeout-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #b45309;
+    margin-bottom: 6px;
+  }
+  .celeb-en {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .celeb-vi {
+    font-size: 14px;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+  .celeb-note {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+  .timeout-note {
+    font-size: 14px;
+    font-weight: 600;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .celeb-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 35;
+  }
+  #toast.show {
+    opacity: 0.95;
+  }
+
+  @media (max-width: 640px) {
+    #topbar {
+      padding: 5px 8px;
+      gap: 4px;
+    }
+    .badge, select, button {
+      font-size: 11.5px;
+      padding: 4px 7px;
+      border-radius: 8px;
+    }
+    #hintbar {
+      padding: 4px 10px;
+      font-size: 12.5px;
+    }
+    #subHint {
+      display: none;
+    }
+    .ctrl-btn {
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="hud-group">
+      <button id="btnTopStart" class="success"></button>
+      <span class="badge" id="levelCounter">Câu 1 / 1020</span>
+      <span class="badge score" id="scoreBadge">Điểm: 0</span>
+      <span class="badge timer" id="timerBadge">Thời gian: 5:00</span>
+      <select id="timeSelect" title="Chọn thời gian chơi">
+        <option value="120">Thời gian: 2 phút</option>
+        <option value="300" selected>Thời gian: 5 phút</option>
+        <option value="600">Thời gian: 10 phút</option>
+        <option value="900">Thời gian: 15 phút</option>
+        <option value="1800">Thời gian: 30 phút</option>
+        <option value="infinite">Thời gian: Vô hạn</option>
+      </select>
+      <select id="levelFilter" title="Chọn nhóm độ khó">
+        <option value="all">Tất cả (1020 câu)</option>
+        <option value="basic"selected>Cơ bản (340 câu)</option>
+        <option value="intermediate">Trung bình (340 câu)</option>
+        <option value="advanced">Nâng cao (340 câu)</option>
+      </select>
+      <select id="speedSelect" title="Chọn tốc độ xe">
+        <option value="0.5">Tốc độ xe: Chậm (0.5x)</option>
+        <option value="1" selected>Tốc độ xe: Vừa (1x)</option>
+        <option value="1.6">Tốc độ xe: Nhanh (1.6x)</option>
+        <option value="2.3">Tốc độ xe: Rất nhanh (2.3x)</option>
+      </select>
+    </div>
+    <div class="hud-group">
+      <button id="btnShuffle" class="primary">Xáo trộn câu</button>
+      <button id="btnSpeakSentence">Đọc câu</button>
+      <button id="btnUndo">Hoàn tác</button>
+      <button id="btnSkip">Câu tiếp</button>
+      <button id="btnSkipPenalty" class="skip-penalty" title="Bỏ qua câu hiện tại, trừ 10 điểm và xem đáp án">BỎ QUA (-10đ)</button>
+      <button id="btnSound">Âm thanh: Bật</button>
+      <button id="btnExit" class="warn">Thoát</button>
+    </div>
+  </div>
+
+  <div id="hintbar">
+    <div><span id="viMeaning">Nghĩa: ...</span></div>
+    <div id="subHint">1. Chọn xe tải • 2. Thả lưỡi câu gắp từng lon đúng thứ tự • 3. Nhấn dây chuyền cho chạy đi!</div>
+  </div>
+
+  <div id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="startOverlay">
+      <div class="start-card">
+        <div class="start-title">CÂU LON XẾP CÂU TIẾNG ANH</div>
+        <div class="start-desc">
+          • <b>Bước 1:</b> Các xe tải chở các lon từ tiếng Anh từ từ chạy qua trái. Chạm vào <b>1 chiếc xe</b> để chọn xe đó.<br/>
+          • <b>Bước 2:</b> Di chuyển <b>lưỡi câu</b> trên cao và thả xuống gắp từng lon theo đúng thứ tự câu, xếp lên <b>dây chuyền</b> đứng yên bên dưới.<br/>
+          • <b>Bước 3:</b> Khi đủ câu, nhấn vào <b>dây chuyền</b> để băng chuyền chạy chở câu hoàn chỉnh đi và ghi <b>+10 điểm</b>!
+        </div>
+        <div class="start-status" id="welcomeStatus">Sẵn sàng khởi động • 1020 câu (Cơ bản, Trung bình, Nâng cao)</div>
+        <button id="btnStartGame" class="success">BẮT ĐẦU CHƠI</button>
+      </div>
+    </div>
+
+    <div id="celebrationBanner" class="modal-banner">
+      <div class="celeb-title" id="celebHeading">XUẤT SẮC! HOÀN THÀNH CÂU (+10 ĐIỂM)</div>
+      <div class="celeb-en" id="celebEn"></div>
+      <div class="celeb-vi" id="celebVi"></div>
+      <div class="celeb-note" id="celebNote"></div>
+      <div class="celeb-actions">
+        <button id="btnReplayFanfare" class="primary">Phát nhạc & Đọc lại</button>
+        <button id="btnNextSentence" class="success">Câu kế tiếp</button>
+      </div>
+    </div>
+
+    <div id="skipAnswerBanner" class="modal-banner skip-answer">
+      <div class="skip-answer-title">ĐÃ BỎ QUA CÂU (-10 ĐIỂM) — ĐÁP ÁN ĐÚNG</div>
+      <div class="celeb-en" id="skipAnsEn"></div>
+      <div class="celeb-vi" id="skipAnsVi"></div>
+      <div class="skip-answer-box" id="skipAnsOrder"></div>
+      <div class="celeb-actions">
+        <button id="btnSpeakSkipAns" class="primary">Đọc đáp án</button>
+        <button id="btnNextAfterSkip" class="success">Câu kế tiếp</button>
+      </div>
+    </div>
+
+    <div id="milestone100Banner" class="modal-banner">
+      <div class="celeb-title">CHÚC MỪNG BẠN ĐẠT MỐC 100 ĐIỂM!</div>
+      <div class="celeb-en" id="milestone100Quote">Chúc mừng bạn đã xuất sắc cán mốc 100 điểm!</div>
+      <div class="celeb-note">Pháo hoa rực rỡ 5 giây cùng chùm nhạc vui tai đang vang lên — tiếp tục chinh phục những cột mốc mới nhé!</div>
+      <div class="celeb-actions">
+        <button id="btnReplay100" class="primary">Phát lại nhạc & Lời chúc</button>
+        <button id="btnClose100" class="success">Tiếp tục chơi</button>
+      </div>
+    </div>
+
+    <div id="timeoutBanner" class="modal-banner timeout">
+      <div class="timeout-title">HẾT THỜI GIAN!</div>
+      <div class="timeout-note" id="timeoutMessage">
+        Không sao cả! Bạn đã cố gắng rất tốt. Hãy hít thở sâu, chọn mốc thời gian phù hợp và thử lại thật tự tin nhé!
+      </div>
+      <div class="celeb-actions">
+        <button id="btnReplaySad" class="warn">Nghe lại lời nhắn & Nhạc</button>
+        <button id="btnRetryTime" class="success">Chơi lại ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobileControls">
+    <div class="ctrl-group">
+      <button id="btnHookLeft" class="ctrl-btn move">◀ Trái</button>
+      <button id="btnHookRight" class="ctrl-btn move">Phải ▶</button>
+    </div>
+    <button id="btnDropHook" class="ctrl-btn drop">🪝 THẢ LƯỠI CÂU</button>
+    <button id="btnRunBelt" class="ctrl-btn belt">⚙️ CHẠY DÂY CHUYỀN</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SENTENCE_BANK = [{"level": "basic", "en": "I like apples.", "vi": "Tôi thích táo."}, {"level": "basic", "en": "She has a cat.", "vi": "Cô ấy có một con mèo."}, {"level": "basic", "en": "He plays soccer.", "vi": "Anh ấy chơi bóng đá."}, {"level": "basic", "en": "We drink water.", "vi": "Chúng tôi uống nước."}, {"level": "basic", "en": "They read books.", "vi": "Họ đọc sách."}, {"level": "basic", "en": "The sun is bright.", "vi": "Mặt trời thì sáng chói."}, {"level": "basic", "en": "My dog runs fast.", "vi": "Chó của tôi chạy nhanh."}, {"level": "basic", "en": "This is my bag.", "vi": "Đây là cặp của tôi."}, {"level": "basic", "en": "That bird can fly.", "vi": "Con chim kia có thể bay."}, {"level": "basic", "en": "Open the door please.", "vi": "Làm ơn mở cửa."}, {"level": "basic", "en": "Close the window now.", "vi": "Đóng cửa sổ ngay bây giờ."}, {"level": "basic", "en": "I eat rice daily.", "vi": "Tôi ăn cơm hằng ngày."}, {"level": "basic", "en": "You are my friend.", "vi": "Bạn là bạn của tôi."}, {"level": "basic", "en": "The sky is blue.", "vi": "Bầu trời có màu xanh."}, {"level": "basic", "en": "Birds sing in trees.", "vi": "Chim hót trên cây."}, {"level": "basic", "en": "I wash my hands.", "vi": "Tôi rửa tay của mình."}, {"level": "basic", "en": "She draws a flower.", "vi": "Cô ấy vẽ một bông hoa."}, {"level": "basic", "en": "He rides a bike.", "vi": "Anh ấy đi xe đạp."}, {"level": "basic", "en": "We go to school.", "vi": "Chúng tôi đi học."}, {"level": "basic", "en": "They swim in pools.", "vi": "Họ bơi trong hồ."}, {"level": "basic", "en": "I love my family.", "vi": "Tôi yêu gia đình mình."}, {"level": "basic", "en": "The milk is cold.", "vi": "Sữa thì mát lạnh."}, {"level": "basic", "en": "Please sit down here.", "vi": "Làm ơn ngồi xuống đây."}, {"level": "basic", "en": "Stand up and smile.", "vi": "Đứng dậy và mỉm cười."}, {"level": "basic", "en": "I see a star.", "vi": "Tôi thấy một ngôi sao."}, {"level": "basic", "en": "The cake is sweet.", "vi": "Chiếc bánh ngọt ngào."}, {"level": "basic", "en": "He cleans his room.", "vi": "Anh ấy dọn phòng mình."}, {"level": "basic", "en": "She cooks nice soup.", "vi": "Cô ấy nấu súp ngon."}, {"level": "basic", "en": "We play with balls.", "vi": "Chúng tôi chơi với bóng."}, {"level": "basic", "en": "They sing happy songs.", "vi": "Họ hát những bài vui."}, {"level": "basic", "en": "My shoes are new.", "vi": "Giày của tôi còn mới."}, {"level": "basic", "en": "The train is long.", "vi": "Đoàn tàu thì dài."}, {"level": "basic", "en": "I brush my teeth.", "vi": "Tôi đánh răng mỗi ngày."}, {"level": "basic", "en": "She holds a doll.", "vi": "Cô ấy cầm một búp bê."}, {"level": "basic", "en": "He kick the ball.", "vi": "Anh ấy đá quả bóng."}, {"level": "basic", "en": "We jump very high.", "vi": "Chúng tôi nhảy rất cao."}, {"level": "basic", "en": "The fish swims fast.", "vi": "Con cá bơi nhanh."}, {"level": "basic", "en": "I wear a hat.", "vi": "Tôi đội một chiếc mũ."}, {"level": "basic", "en": "This tea is hot.", "vi": "Trà này thì nóng."}, {"level": "basic", "en": "That tree is tall.", "vi": "Cái cây kia cao lớn."}, {"level": "basic", "en": "I write a letter.", "vi": "Tôi viết một lá thư."}, {"level": "basic", "en": "She counts to ten.", "vi": "Cô ấy đếm tới mười."}, {"level": "basic", "en": "He paints a boat.", "vi": "Anh ấy vẽ một con thuyền."}, {"level": "basic", "en": "We walk in parks.", "vi": "Chúng tôi đi dạo công viên."}, {"level": "basic", "en": "They clap their hands.", "vi": "Họ vỗ tay rộn ràng."}, {"level": "basic", "en": "My room is tidy.", "vi": "Phòng của tôi gọn gàng."}, {"level": "basic", "en": "The moon shines bright.", "vi": "Mặt trăng tỏa sáng rực rỡ."}, {"level": "basic", "en": "I drink warm milk.", "vi": "Tôi uống sữa ấm."}, {"level": "basic", "en": "She likes ice cream.", "vi": "Cô ấy thích kem lạnh."}, {"level": "basic", "en": "He wears blue jeans.", "vi": "Anh ấy mặc quần bò xanh."}, {"level": "basic", "en": "I like a red ball.", "vi": "Tôi thích một quả bóng đỏ."}, {"level": "basic", "en": "She likes a red ball.", "vi": "Cô ấy thích một quả bóng đỏ."}, {"level": "basic", "en": "He likes a red ball.", "vi": "Anh ấy thích một quả bóng đỏ."}, {"level": "basic", "en": "We like a red ball.", "vi": "Chúng tôi thích một quả bóng đỏ."}, {"level": "basic", "en": "They like a red ball.", "vi": "Họ thích một quả bóng đỏ."}, {"level": "basic", "en": "My dad likes a red ball.", "vi": "Bố tôi thích một quả bóng đỏ."}, {"level": "basic", "en": "My mom likes a red ball.", "vi": "Mẹ tôi thích một quả bóng đỏ."}, {"level": "basic", "en": "The boy likes a red ball.", "vi": "Cậu bé thích một quả bóng đỏ."}, {"level": "basic", "en": "The girl likes a red ball.", "vi": "Cô bé thích một quả bóng đỏ."}, {"level": "basic", "en": "Tom likes a red ball.", "vi": "Tom thích một quả bóng đỏ."}, {"level": "basic", "en": "Anna likes a red ball.", "vi": "Anna thích một quả bóng đỏ."}, {"level": "basic", "en": "Ben likes a red ball.", "vi": "Ben thích một quả bóng đỏ."}, {"level": "basic", "en": "I love a red ball.", "vi": "Tôi yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "She loves a red ball.", "vi": "Cô ấy yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "He loves a red ball.", "vi": "Anh ấy yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "We love a red ball.", "vi": "Chúng tôi yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "They love a red ball.", "vi": "Họ yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "My dad loves a red ball.", "vi": "Bố tôi yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "My mom loves a red ball.", "vi": "Mẹ tôi yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "The boy loves a red ball.", "vi": "Cậu bé yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "The girl loves a red ball.", "vi": "Cô bé yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "Tom loves a red ball.", "vi": "Tom yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "Anna loves a red ball.", "vi": "Anna yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "Ben loves a red ball.", "vi": "Ben yêu thích một quả bóng đỏ."}, {"level": "basic", "en": "I see a red ball.", "vi": "Tôi thấy một quả bóng đỏ."}, {"level": "basic", "en": "She sees a red ball.", "vi": "Cô ấy thấy một quả bóng đỏ."}, {"level": "basic", "en": "He sees a red ball.", "vi": "Anh ấy thấy một quả bóng đỏ."}, {"level": "basic", "en": "We see a red ball.", "vi": "Chúng tôi thấy một quả bóng đỏ."}, {"level": "basic", "en": "They see a red ball.", "vi": "Họ thấy một quả bóng đỏ."}, {"level": "basic", "en": "My dad sees a red ball.", "vi": "Bố tôi thấy một quả bóng đỏ."}, {"level": "basic", "en": "My mom sees a red ball.", "vi": "Mẹ tôi thấy một quả bóng đỏ."}, {"level": "basic", "en": "The boy sees a red ball.", "vi": "Cậu bé thấy một quả bóng đỏ."}, {"level": "basic", "en": "The girl sees a red ball.", "vi": "Cô bé thấy một quả bóng đỏ."}, {"level": "basic", "en": "Tom sees a red ball.", "vi": "Tom thấy một quả bóng đỏ."}, {"level": "basic", "en": "Anna sees a red ball.", "vi": "Anna thấy một quả bóng đỏ."}, {"level": "basic", "en": "Ben sees a red ball.", "vi": "Ben thấy một quả bóng đỏ."}, {"level": "basic", "en": "I have a red ball.", "vi": "Tôi có một quả bóng đỏ."}, {"level": "basic", "en": "She has a red ball.", "vi": "Cô ấy có một quả bóng đỏ."}, {"level": "basic", "en": "He has a red ball.", "vi": "Anh ấy có một quả bóng đỏ."}, {"level": "basic", "en": "We have a red ball.", "vi": "Chúng tôi có một quả bóng đỏ."}, {"level": "basic", "en": "They have a red ball.", "vi": "Họ có một quả bóng đỏ."}, {"level": "basic", "en": "My dad has a red ball.", "vi": "Bố tôi có một quả bóng đỏ."}, {"level": "basic", "en": "My mom has a red ball.", "vi": "Mẹ tôi có một quả bóng đỏ."}, {"level": "basic", "en": "The boy has a red ball.", "vi": "Cậu bé có một quả bóng đỏ."}, {"level": "basic", "en": "The girl has a red ball.", "vi": "Cô bé có một quả bóng đỏ."}, {"level": "basic", "en": "Tom has a red ball.", "vi": "Tom có một quả bóng đỏ."}, {"level": "basic", "en": "Anna has a red ball.", "vi": "Anna có một quả bóng đỏ."}, {"level": "basic", "en": "Ben has a red ball.", "vi": "Ben có một quả bóng đỏ."}, {"level": "basic", "en": "I want a red ball.", "vi": "Tôi muốn một quả bóng đỏ."}, {"level": "basic", "en": "She wants a red ball.", "vi": "Cô ấy muốn một quả bóng đỏ."}, {"level": "basic", "en": "He wants a red ball.", "vi": "Anh ấy muốn một quả bóng đỏ."}, {"level": "basic", "en": "We want a red ball.", "vi": "Chúng tôi muốn một quả bóng đỏ."}, {"level": "basic", "en": "They want a red ball.", "vi": "Họ muốn một quả bóng đỏ."}, {"level": "basic", "en": "My dad wants a red ball.", "vi": "Bố tôi muốn một quả bóng đỏ."}, {"level": "basic", "en": "My mom wants a red ball.", "vi": "Mẹ tôi muốn một quả bóng đỏ."}, {"level": "basic", "en": "The boy wants a red ball.", "vi": "Cậu bé muốn một quả bóng đỏ."}, {"level": "basic", "en": "The girl wants a red ball.", "vi": "Cô bé muốn một quả bóng đỏ."}, {"level": "basic", "en": "Tom wants a red ball.", "vi": "Tom muốn một quả bóng đỏ."}, {"level": "basic", "en": "Anna wants a red ball.", "vi": "Anna muốn một quả bóng đỏ."}, {"level": "basic", "en": "Ben wants a red ball.", "vi": "Ben muốn một quả bóng đỏ."}, {"level": "basic", "en": "I need a red ball.", "vi": "Tôi cần một quả bóng đỏ."}, {"level": "basic", "en": "She needs a red ball.", "vi": "Cô ấy cần một quả bóng đỏ."}, {"level": "basic", "en": "He needs a red ball.", "vi": "Anh ấy cần một quả bóng đỏ."}, {"level": "basic", "en": "We need a red ball.", "vi": "Chúng tôi cần một quả bóng đỏ."}, {"level": "basic", "en": "They need a red ball.", "vi": "Họ cần một quả bóng đỏ."}, {"level": "basic", "en": "My dad needs a red ball.", "vi": "Bố tôi cần một quả bóng đỏ."}, {"level": "basic", "en": "My mom needs a red ball.", "vi": "Mẹ tôi cần một quả bóng đỏ."}, {"level": "basic", "en": "The boy needs a red ball.", "vi": "Cậu bé cần một quả bóng đỏ."}, {"level": "basic", "en": "The girl needs a red ball.", "vi": "Cô bé cần một quả bóng đỏ."}, {"level": "basic", "en": "Tom needs a red ball.", "vi": "Tom cần một quả bóng đỏ."}, {"level": "basic", "en": "Anna needs a red ball.", "vi": "Anna cần một quả bóng đỏ."}, {"level": "basic", "en": "Ben needs a red ball.", "vi": "Ben cần một quả bóng đỏ."}, {"level": "basic", "en": "I find a red ball.", "vi": "Tôi tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "She finds a red ball.", "vi": "Cô ấy tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "He finds a red ball.", "vi": "Anh ấy tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "We find a red ball.", "vi": "Chúng tôi tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "They find a red ball.", "vi": "Họ tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "My dad finds a red ball.", "vi": "Bố tôi tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "My mom finds a red ball.", "vi": "Mẹ tôi tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "The boy finds a red ball.", "vi": "Cậu bé tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "The girl finds a red ball.", "vi": "Cô bé tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "Tom finds a red ball.", "vi": "Tom tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "Anna finds a red ball.", "vi": "Anna tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "Ben finds a red ball.", "vi": "Ben tìm thấy một quả bóng đỏ."}, {"level": "basic", "en": "I bring a red ball.", "vi": "Tôi mang theo một quả bóng đỏ."}, {"level": "basic", "en": "She brings a red ball.", "vi": "Cô ấy mang theo một quả bóng đỏ."}, {"level": "basic", "en": "He brings a red ball.", "vi": "Anh ấy mang theo một quả bóng đỏ."}, {"level": "basic", "en": "We bring a red ball.", "vi": "Chúng tôi mang theo một quả bóng đỏ."}, {"level": "basic", "en": "They bring a red ball.", "vi": "Họ mang theo một quả bóng đỏ."}, {"level": "basic", "en": "My dad brings a red ball.", "vi": "Bố tôi mang theo một quả bóng đỏ."}, {"level": "basic", "en": "My mom brings a red ball.", "vi": "Mẹ tôi mang theo một quả bóng đỏ."}, {"level": "basic", "en": "The boy brings a red ball.", "vi": "Cậu bé mang theo một quả bóng đỏ."}, {"level": "basic", "en": "The girl brings a red ball.", "vi": "Cô bé mang theo một quả bóng đỏ."}, {"level": "basic", "en": "Tom brings a red ball.", "vi": "Tom mang theo một quả bóng đỏ."}, {"level": "basic", "en": "Anna brings a red ball.", "vi": "Anna mang theo một quả bóng đỏ."}, {"level": "basic", "en": "Ben brings a red ball.", "vi": "Ben mang theo một quả bóng đỏ."}, {"level": "basic", "en": "I like a small dog.", "vi": "Tôi thích một chú chó nhỏ."}, {"level": "basic", "en": "She likes a small dog.", "vi": "Cô ấy thích một chú chó nhỏ."}, {"level": "basic", "en": "He likes a small dog.", "vi": "Anh ấy thích một chú chó nhỏ."}, {"level": "basic", "en": "We like a small dog.", "vi": "Chúng tôi thích một chú chó nhỏ."}, {"level": "basic", "en": "They like a small dog.", "vi": "Họ thích một chú chó nhỏ."}, {"level": "basic", "en": "My dad likes a small dog.", "vi": "Bố tôi thích một chú chó nhỏ."}, {"level": "basic", "en": "My mom likes a small dog.", "vi": "Mẹ tôi thích một chú chó nhỏ."}, {"level": "basic", "en": "The boy likes a small dog.", "vi": "Cậu bé thích một chú chó nhỏ."}, {"level": "basic", "en": "The girl likes a small dog.", "vi": "Cô bé thích một chú chó nhỏ."}, {"level": "basic", "en": "Tom likes a small dog.", "vi": "Tom thích một chú chó nhỏ."}, {"level": "basic", "en": "Anna likes a small dog.", "vi": "Anna thích một chú chó nhỏ."}, {"level": "basic", "en": "Ben likes a small dog.", "vi": "Ben thích một chú chó nhỏ."}, {"level": "basic", "en": "I love a small dog.", "vi": "Tôi yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "She loves a small dog.", "vi": "Cô ấy yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "He loves a small dog.", "vi": "Anh ấy yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "We love a small dog.", "vi": "Chúng tôi yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "They love a small dog.", "vi": "Họ yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "My dad loves a small dog.", "vi": "Bố tôi yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "My mom loves a small dog.", "vi": "Mẹ tôi yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "The boy loves a small dog.", "vi": "Cậu bé yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "The girl loves a small dog.", "vi": "Cô bé yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "Tom loves a small dog.", "vi": "Tom yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "Anna loves a small dog.", "vi": "Anna yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "Ben loves a small dog.", "vi": "Ben yêu thích một chú chó nhỏ."}, {"level": "basic", "en": "I see a small dog.", "vi": "Tôi thấy một chú chó nhỏ."}, {"level": "basic", "en": "She sees a small dog.", "vi": "Cô ấy thấy một chú chó nhỏ."}, {"level": "basic", "en": "He sees a small dog.", "vi": "Anh ấy thấy một chú chó nhỏ."}, {"level": "basic", "en": "We see a small dog.", "vi": "Chúng tôi thấy một chú chó nhỏ."}, {"level": "basic", "en": "They see a small dog.", "vi": "Họ thấy một chú chó nhỏ."}, {"level": "basic", "en": "My dad sees a small dog.", "vi": "Bố tôi thấy một chú chó nhỏ."}, {"level": "basic", "en": "My mom sees a small dog.", "vi": "Mẹ tôi thấy một chú chó nhỏ."}, {"level": "basic", "en": "The boy sees a small dog.", "vi": "Cậu bé thấy một chú chó nhỏ."}, {"level": "basic", "en": "The girl sees a small dog.", "vi": "Cô bé thấy một chú chó nhỏ."}, {"level": "basic", "en": "Tom sees a small dog.", "vi": "Tom thấy một chú chó nhỏ."}, {"level": "basic", "en": "Anna sees a small dog.", "vi": "Anna thấy một chú chó nhỏ."}, {"level": "basic", "en": "Ben sees a small dog.", "vi": "Ben thấy một chú chó nhỏ."}, {"level": "basic", "en": "I have a small dog.", "vi": "Tôi có một chú chó nhỏ."}, {"level": "basic", "en": "She has a small dog.", "vi": "Cô ấy có một chú chó nhỏ."}, {"level": "basic", "en": "He has a small dog.", "vi": "Anh ấy có một chú chó nhỏ."}, {"level": "basic", "en": "We have a small dog.", "vi": "Chúng tôi có một chú chó nhỏ."}, {"level": "basic", "en": "They have a small dog.", "vi": "Họ có một chú chó nhỏ."}, {"level": "basic", "en": "My dad has a small dog.", "vi": "Bố tôi có một chú chó nhỏ."}, {"level": "basic", "en": "My mom has a small dog.", "vi": "Mẹ tôi có một chú chó nhỏ."}, {"level": "basic", "en": "The boy has a small dog.", "vi": "Cậu bé có một chú chó nhỏ."}, {"level": "basic", "en": "The girl has a small dog.", "vi": "Cô bé có một chú chó nhỏ."}, {"level": "basic", "en": "Tom has a small dog.", "vi": "Tom có một chú chó nhỏ."}, {"level": "basic", "en": "Anna has a small dog.", "vi": "Anna có một chú chó nhỏ."}, {"level": "basic", "en": "Ben has a small dog.", "vi": "Ben có một chú chó nhỏ."}, {"level": "basic", "en": "I want a small dog.", "vi": "Tôi muốn một chú chó nhỏ."}, {"level": "basic", "en": "She wants a small dog.", "vi": "Cô ấy muốn một chú chó nhỏ."}, {"level": "basic", "en": "He wants a small dog.", "vi": "Anh ấy muốn một chú chó nhỏ."}, {"level": "basic", "en": "We want a small dog.", "vi": "Chúng tôi muốn một chú chó nhỏ."}, {"level": "basic", "en": "They want a small dog.", "vi": "Họ muốn một chú chó nhỏ."}, {"level": "basic", "en": "My dad wants a small dog.", "vi": "Bố tôi muốn một chú chó nhỏ."}, {"level": "intermediate", "en": "She missed the morning bus.", "vi": "Cô ấy đã lỡ chuyến xe buýt sáng."}, {"level": "intermediate", "en": "We booked a quiet hotel.", "vi": "Chúng tôi đã đặt một khách sạn yên tĩnh."}, {"level": "intermediate", "en": "He finished his report early.", "vi": "Anh ấy đã hoàn thành báo cáo sớm."}, {"level": "intermediate", "en": "They visited the museum yesterday.", "vi": "Họ đã thăm bảo tàng hôm qua."}, {"level": "intermediate", "en": "I forgot my umbrella home.", "vi": "Tôi đã để quên ô ở nhà."}, {"level": "intermediate", "en": "Please confirm your seat reservation.", "vi": "Vui lòng xác nhận đặt chỗ của bạn."}, {"level": "intermediate", "en": "The meeting starts at nine.", "vi": "Cuộc họp bắt đầu lúc chín giờ."}, {"level": "intermediate", "en": "We need more time now.", "vi": "Chúng tôi cần thêm thời gian lúc này."}, {"level": "intermediate", "en": "She sent a polite email.", "vi": "Cô ấy đã gửi một email lịch sự."}, {"level": "intermediate", "en": "He repaired the broken printer.", "vi": "Anh ấy đã sửa máy in bị hỏng."}, {"level": "intermediate", "en": "They discussed the new plan.", "vi": "Họ đã thảo luận kế hoạch mới."}, {"level": "intermediate", "en": "I saved enough money recently.", "vi": "Gần đây tôi đã tiết kiệm đủ tiền."}, {"level": "intermediate", "en": "The train arrived right on time.", "vi": "Tàu đến đúng giờ dự kiến."}, {"level": "intermediate", "en": "We enjoyed the local food.", "vi": "Chúng tôi thích món ăn địa phương."}, {"level": "intermediate", "en": "She practiced speaking every evening.", "vi": "Cô ấy luyện nói mỗi buổi tối."}, {"level": "intermediate", "en": "He checked the flight status.", "vi": "Anh ấy đã kiểm tra tình trạng chuyến bay."}, {"level": "intermediate", "en": "They signed the final contract.", "vi": "Họ đã ký hợp đồng cuối cùng."}, {"level": "intermediate", "en": "I received a helpful reply.", "vi": "Tôi đã nhận được phản hồi hữu ích."}, {"level": "intermediate", "en": "The traffic moved very slowly.", "vi": "Giao thông di chuyển rất chậm."}, {"level": "intermediate", "en": "We prepared a clear slide.", "vi": "Chúng tôi chuẩn bị slide rõ ràng."}, {"level": "intermediate", "en": "We reviewed the weekly schedule this morning.", "vi": "Chúng tôi đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She reviewed the weekly schedule this morning.", "vi": "Cô ấy đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He reviewed the weekly schedule this morning.", "vi": "Anh ấy đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They reviewed the weekly schedule this morning.", "vi": "Họ đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team reviewed the weekly schedule this morning.", "vi": "Đội của chúng tôi đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager reviewed the weekly schedule this morning.", "vi": "Quản lý đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah reviewed the weekly schedule this morning.", "vi": "Sarah đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David reviewed the weekly schedule this morning.", "vi": "David đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague reviewed the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client reviewed the weekly schedule this morning.", "vi": "Khách hàng đã rà soát lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We updated the weekly schedule this morning.", "vi": "Chúng tôi đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She updated the weekly schedule this morning.", "vi": "Cô ấy đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He updated the weekly schedule this morning.", "vi": "Anh ấy đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They updated the weekly schedule this morning.", "vi": "Họ đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team updated the weekly schedule this morning.", "vi": "Đội của chúng tôi đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager updated the weekly schedule this morning.", "vi": "Quản lý đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah updated the weekly schedule this morning.", "vi": "Sarah đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David updated the weekly schedule this morning.", "vi": "David đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague updated the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client updated the weekly schedule this morning.", "vi": "Khách hàng đã cập nhật lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We organized the weekly schedule this morning.", "vi": "Chúng tôi đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She organized the weekly schedule this morning.", "vi": "Cô ấy đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He organized the weekly schedule this morning.", "vi": "Anh ấy đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They organized the weekly schedule this morning.", "vi": "Họ đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team organized the weekly schedule this morning.", "vi": "Đội của chúng tôi đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager organized the weekly schedule this morning.", "vi": "Quản lý đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah organized the weekly schedule this morning.", "vi": "Sarah đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David organized the weekly schedule this morning.", "vi": "David đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague organized the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client organized the weekly schedule this morning.", "vi": "Khách hàng đã sắp xếp lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We improved the weekly schedule this morning.", "vi": "Chúng tôi đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She improved the weekly schedule this morning.", "vi": "Cô ấy đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He improved the weekly schedule this morning.", "vi": "Anh ấy đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They improved the weekly schedule this morning.", "vi": "Họ đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team improved the weekly schedule this morning.", "vi": "Đội của chúng tôi đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager improved the weekly schedule this morning.", "vi": "Quản lý đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah improved the weekly schedule this morning.", "vi": "Sarah đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David improved the weekly schedule this morning.", "vi": "David đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague improved the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client improved the weekly schedule this morning.", "vi": "Khách hàng đã cải thiện lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We delivered the weekly schedule this morning.", "vi": "Chúng tôi đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She delivered the weekly schedule this morning.", "vi": "Cô ấy đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He delivered the weekly schedule this morning.", "vi": "Anh ấy đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They delivered the weekly schedule this morning.", "vi": "Họ đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team delivered the weekly schedule this morning.", "vi": "Đội của chúng tôi đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager delivered the weekly schedule this morning.", "vi": "Quản lý đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah delivered the weekly schedule this morning.", "vi": "Sarah đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David delivered the weekly schedule this morning.", "vi": "David đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague delivered the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client delivered the weekly schedule this morning.", "vi": "Khách hàng đã bàn giao lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We scheduled the weekly schedule this morning.", "vi": "Chúng tôi đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She scheduled the weekly schedule this morning.", "vi": "Cô ấy đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He scheduled the weekly schedule this morning.", "vi": "Anh ấy đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They scheduled the weekly schedule this morning.", "vi": "Họ đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team scheduled the weekly schedule this morning.", "vi": "Đội của chúng tôi đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager scheduled the weekly schedule this morning.", "vi": "Quản lý đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah scheduled the weekly schedule this morning.", "vi": "Sarah đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David scheduled the weekly schedule this morning.", "vi": "David đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague scheduled the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client scheduled the weekly schedule this morning.", "vi": "Khách hàng đã lên lịch lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We approved the weekly schedule this morning.", "vi": "Chúng tôi đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She approved the weekly schedule this morning.", "vi": "Cô ấy đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He approved the weekly schedule this morning.", "vi": "Anh ấy đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They approved the weekly schedule this morning.", "vi": "Họ đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team approved the weekly schedule this morning.", "vi": "Đội của chúng tôi đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager approved the weekly schedule this morning.", "vi": "Quản lý đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah approved the weekly schedule this morning.", "vi": "Sarah đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David approved the weekly schedule this morning.", "vi": "David đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague approved the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client approved the weekly schedule this morning.", "vi": "Khách hàng đã phê duyệt lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We explained the weekly schedule this morning.", "vi": "Chúng tôi đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "She explained the weekly schedule this morning.", "vi": "Cô ấy đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "He explained the weekly schedule this morning.", "vi": "Anh ấy đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "They explained the weekly schedule this morning.", "vi": "Họ đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Our team explained the weekly schedule this morning.", "vi": "Đội của chúng tôi đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The manager explained the weekly schedule this morning.", "vi": "Quản lý đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "Sarah explained the weekly schedule this morning.", "vi": "Sarah đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "David explained the weekly schedule this morning.", "vi": "David đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "My colleague explained the weekly schedule this morning.", "vi": "Đồng nghiệp tôi đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "The client explained the weekly schedule this morning.", "vi": "Khách hàng đã giải thích lịch làm việc hằng tuần sáng nay."}, {"level": "intermediate", "en": "We reviewed the project budget this morning.", "vi": "Chúng tôi đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She reviewed the project budget this morning.", "vi": "Cô ấy đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He reviewed the project budget this morning.", "vi": "Anh ấy đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They reviewed the project budget this morning.", "vi": "Họ đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team reviewed the project budget this morning.", "vi": "Đội của chúng tôi đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager reviewed the project budget this morning.", "vi": "Quản lý đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah reviewed the project budget this morning.", "vi": "Sarah đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David reviewed the project budget this morning.", "vi": "David đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague reviewed the project budget this morning.", "vi": "Đồng nghiệp tôi đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client reviewed the project budget this morning.", "vi": "Khách hàng đã rà soát ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We updated the project budget this morning.", "vi": "Chúng tôi đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She updated the project budget this morning.", "vi": "Cô ấy đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He updated the project budget this morning.", "vi": "Anh ấy đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They updated the project budget this morning.", "vi": "Họ đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team updated the project budget this morning.", "vi": "Đội của chúng tôi đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager updated the project budget this morning.", "vi": "Quản lý đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah updated the project budget this morning.", "vi": "Sarah đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David updated the project budget this morning.", "vi": "David đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague updated the project budget this morning.", "vi": "Đồng nghiệp tôi đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client updated the project budget this morning.", "vi": "Khách hàng đã cập nhật ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We organized the project budget this morning.", "vi": "Chúng tôi đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She organized the project budget this morning.", "vi": "Cô ấy đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He organized the project budget this morning.", "vi": "Anh ấy đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They organized the project budget this morning.", "vi": "Họ đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team organized the project budget this morning.", "vi": "Đội của chúng tôi đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager organized the project budget this morning.", "vi": "Quản lý đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah organized the project budget this morning.", "vi": "Sarah đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David organized the project budget this morning.", "vi": "David đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague organized the project budget this morning.", "vi": "Đồng nghiệp tôi đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client organized the project budget this morning.", "vi": "Khách hàng đã sắp xếp ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We improved the project budget this morning.", "vi": "Chúng tôi đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She improved the project budget this morning.", "vi": "Cô ấy đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He improved the project budget this morning.", "vi": "Anh ấy đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They improved the project budget this morning.", "vi": "Họ đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team improved the project budget this morning.", "vi": "Đội của chúng tôi đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager improved the project budget this morning.", "vi": "Quản lý đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah improved the project budget this morning.", "vi": "Sarah đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David improved the project budget this morning.", "vi": "David đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague improved the project budget this morning.", "vi": "Đồng nghiệp tôi đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client improved the project budget this morning.", "vi": "Khách hàng đã cải thiện ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We delivered the project budget this morning.", "vi": "Chúng tôi đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She delivered the project budget this morning.", "vi": "Cô ấy đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He delivered the project budget this morning.", "vi": "Anh ấy đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They delivered the project budget this morning.", "vi": "Họ đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team delivered the project budget this morning.", "vi": "Đội của chúng tôi đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager delivered the project budget this morning.", "vi": "Quản lý đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah delivered the project budget this morning.", "vi": "Sarah đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David delivered the project budget this morning.", "vi": "David đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague delivered the project budget this morning.", "vi": "Đồng nghiệp tôi đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client delivered the project budget this morning.", "vi": "Khách hàng đã bàn giao ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We scheduled the project budget this morning.", "vi": "Chúng tôi đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She scheduled the project budget this morning.", "vi": "Cô ấy đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He scheduled the project budget this morning.", "vi": "Anh ấy đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They scheduled the project budget this morning.", "vi": "Họ đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team scheduled the project budget this morning.", "vi": "Đội của chúng tôi đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager scheduled the project budget this morning.", "vi": "Quản lý đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah scheduled the project budget this morning.", "vi": "Sarah đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David scheduled the project budget this morning.", "vi": "David đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague scheduled the project budget this morning.", "vi": "Đồng nghiệp tôi đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client scheduled the project budget this morning.", "vi": "Khách hàng đã lên lịch ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We approved the project budget this morning.", "vi": "Chúng tôi đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She approved the project budget this morning.", "vi": "Cô ấy đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He approved the project budget this morning.", "vi": "Anh ấy đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They approved the project budget this morning.", "vi": "Họ đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team approved the project budget this morning.", "vi": "Đội của chúng tôi đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager approved the project budget this morning.", "vi": "Quản lý đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah approved the project budget this morning.", "vi": "Sarah đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David approved the project budget this morning.", "vi": "David đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague approved the project budget this morning.", "vi": "Đồng nghiệp tôi đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client approved the project budget this morning.", "vi": "Khách hàng đã phê duyệt ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We explained the project budget this morning.", "vi": "Chúng tôi đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "She explained the project budget this morning.", "vi": "Cô ấy đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "He explained the project budget this morning.", "vi": "Anh ấy đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "They explained the project budget this morning.", "vi": "Họ đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Our team explained the project budget this morning.", "vi": "Đội của chúng tôi đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The manager explained the project budget this morning.", "vi": "Quản lý đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "Sarah explained the project budget this morning.", "vi": "Sarah đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "David explained the project budget this morning.", "vi": "David đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "My colleague explained the project budget this morning.", "vi": "Đồng nghiệp tôi đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "The client explained the project budget this morning.", "vi": "Khách hàng đã giải thích ngân sách dự án sáng nay."}, {"level": "intermediate", "en": "We reviewed the customer feedback this morning.", "vi": "Chúng tôi đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "She reviewed the customer feedback this morning.", "vi": "Cô ấy đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "He reviewed the customer feedback this morning.", "vi": "Anh ấy đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "They reviewed the customer feedback this morning.", "vi": "Họ đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "Our team reviewed the customer feedback this morning.", "vi": "Đội của chúng tôi đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "The manager reviewed the customer feedback this morning.", "vi": "Quản lý đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "Sarah reviewed the customer feedback this morning.", "vi": "Sarah đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "David reviewed the customer feedback this morning.", "vi": "David đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "My colleague reviewed the customer feedback this morning.", "vi": "Đồng nghiệp tôi đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "The client reviewed the customer feedback this morning.", "vi": "Khách hàng đã rà soát phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "We updated the customer feedback this morning.", "vi": "Chúng tôi đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "She updated the customer feedback this morning.", "vi": "Cô ấy đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "He updated the customer feedback this morning.", "vi": "Anh ấy đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "They updated the customer feedback this morning.", "vi": "Họ đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "Our team updated the customer feedback this morning.", "vi": "Đội của chúng tôi đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "The manager updated the customer feedback this morning.", "vi": "Quản lý đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "Sarah updated the customer feedback this morning.", "vi": "Sarah đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "David updated the customer feedback this morning.", "vi": "David đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "My colleague updated the customer feedback this morning.", "vi": "Đồng nghiệp tôi đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "intermediate", "en": "The client updated the customer feedback this morning.", "vi": "Khách hàng đã cập nhật phản hồi của khách hàng sáng nay."}, {"level": "advanced", "en": "Urban congestion demands sustainable transit.", "vi": "Ùn tắc đô thị đòi hỏi giao thông bền vững."}, {"level": "advanced", "en": "Renewable energy reduces carbon emissions.", "vi": "Năng lượng tái tạo giảm phát thải carbon."}, {"level": "advanced", "en": "Early education shapes lifelong habits.", "vi": "Giáo dục sớm định hình thói quen lâu dài."}, {"level": "advanced", "en": "Digital literacy widens equal opportunity.", "vi": "Năng lực số mở rộng cơ hội bình đẳng."}, {"level": "advanced", "en": "Biodiversity sustains healthy ecosystems.", "vi": "Đa dạng sinh học duy trì hệ sinh thái lành mạnh."}, {"level": "advanced", "en": "Transparent policies strengthen public trust.", "vi": "Chính sách minh bạch củng cố niềm tin công chúng."}, {"level": "advanced", "en": "Preventive care lowers long term costs.", "vi": "Chăm sóc dự phòng giảm chi phí dài hạn."}, {"level": "advanced", "en": "Critical thinking encourages independent inquiry.", "vi": "Tư duy phản biện khuyến khích tìm tòi độc lập."}, {"level": "advanced", "en": "Global trade links diverse economies.", "vi": "Thương mại toàn cầu kết nối các nền kinh tế đa dạng."}, {"level": "advanced", "en": "Clean water remains essential everywhere.", "vi": "Nước sạch vẫn thiết yếu ở mọi nơi."}, {"level": "advanced", "en": "Sustainable farming promotes long term resilience across regions.", "vi": "Canh tác bền vững thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries promotes long term resilience across regions.", "vi": "Thư viện công cộng thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology promotes long term resilience across regions.", "vi": "Công nghệ sạch thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training promotes long term resilience across regions.", "vi": "Đào tạo nghề thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks promotes long term resilience across regions.", "vi": "Công viên đô thị thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research promotes long term resilience across regions.", "vi": "Nghiên cứu khoa học thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages promotes long term resilience across regions.", "vi": "Tiền lương công bằng thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives promotes long term resilience across regions.", "vi": "Kho lưu trữ số thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power promotes long term resilience across regions.", "vi": "Điện mặt trời thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health promotes long term resilience across regions.", "vi": "Sức khỏe cộng đồng thúc đẩy khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming supports long term resilience across regions.", "vi": "Canh tác bền vững hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries supports long term resilience across regions.", "vi": "Thư viện công cộng hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology supports long term resilience across regions.", "vi": "Công nghệ sạch hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training supports long term resilience across regions.", "vi": "Đào tạo nghề hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks supports long term resilience across regions.", "vi": "Công viên đô thị hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research supports long term resilience across regions.", "vi": "Nghiên cứu khoa học hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages supports long term resilience across regions.", "vi": "Tiền lương công bằng hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives supports long term resilience across regions.", "vi": "Kho lưu trữ số hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power supports long term resilience across regions.", "vi": "Điện mặt trời hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health supports long term resilience across regions.", "vi": "Sức khỏe cộng đồng hỗ trợ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming strengthens long term resilience across regions.", "vi": "Canh tác bền vững tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries strengthens long term resilience across regions.", "vi": "Thư viện công cộng tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology strengthens long term resilience across regions.", "vi": "Công nghệ sạch tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training strengthens long term resilience across regions.", "vi": "Đào tạo nghề tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks strengthens long term resilience across regions.", "vi": "Công viên đô thị tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research strengthens long term resilience across regions.", "vi": "Nghiên cứu khoa học tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages strengthens long term resilience across regions.", "vi": "Tiền lương công bằng tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives strengthens long term resilience across regions.", "vi": "Kho lưu trữ số tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power strengthens long term resilience across regions.", "vi": "Điện mặt trời tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health strengthens long term resilience across regions.", "vi": "Sức khỏe cộng đồng tăng cường khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming preserves long term resilience across regions.", "vi": "Canh tác bền vững bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries preserves long term resilience across regions.", "vi": "Thư viện công cộng bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology preserves long term resilience across regions.", "vi": "Công nghệ sạch bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training preserves long term resilience across regions.", "vi": "Đào tạo nghề bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks preserves long term resilience across regions.", "vi": "Công viên đô thị bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research preserves long term resilience across regions.", "vi": "Nghiên cứu khoa học bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages preserves long term resilience across regions.", "vi": "Tiền lương công bằng bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives preserves long term resilience across regions.", "vi": "Kho lưu trữ số bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power preserves long term resilience across regions.", "vi": "Điện mặt trời bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health preserves long term resilience across regions.", "vi": "Sức khỏe cộng đồng bảo tồn khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming accelerates long term resilience across regions.", "vi": "Canh tác bền vững đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries accelerates long term resilience across regions.", "vi": "Thư viện công cộng đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology accelerates long term resilience across regions.", "vi": "Công nghệ sạch đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training accelerates long term resilience across regions.", "vi": "Đào tạo nghề đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks accelerates long term resilience across regions.", "vi": "Công viên đô thị đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research accelerates long term resilience across regions.", "vi": "Nghiên cứu khoa học đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages accelerates long term resilience across regions.", "vi": "Tiền lương công bằng đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives accelerates long term resilience across regions.", "vi": "Kho lưu trữ số đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power accelerates long term resilience across regions.", "vi": "Điện mặt trời đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health accelerates long term resilience across regions.", "vi": "Sức khỏe cộng đồng đẩy nhanh khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming improves long term resilience across regions.", "vi": "Canh tác bền vững cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries improves long term resilience across regions.", "vi": "Thư viện công cộng cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology improves long term resilience across regions.", "vi": "Công nghệ sạch cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training improves long term resilience across regions.", "vi": "Đào tạo nghề cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks improves long term resilience across regions.", "vi": "Công viên đô thị cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research improves long term resilience across regions.", "vi": "Nghiên cứu khoa học cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages improves long term resilience across regions.", "vi": "Tiền lương công bằng cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives improves long term resilience across regions.", "vi": "Kho lưu trữ số cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power improves long term resilience across regions.", "vi": "Điện mặt trời cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health improves long term resilience across regions.", "vi": "Sức khỏe cộng đồng cải thiện khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming safeguards long term resilience across regions.", "vi": "Canh tác bền vững bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries safeguards long term resilience across regions.", "vi": "Thư viện công cộng bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology safeguards long term resilience across regions.", "vi": "Công nghệ sạch bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training safeguards long term resilience across regions.", "vi": "Đào tạo nghề bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks safeguards long term resilience across regions.", "vi": "Công viên đô thị bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research safeguards long term resilience across regions.", "vi": "Nghiên cứu khoa học bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages safeguards long term resilience across regions.", "vi": "Tiền lương công bằng bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives safeguards long term resilience across regions.", "vi": "Kho lưu trữ số bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power safeguards long term resilience across regions.", "vi": "Điện mặt trời bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health safeguards long term resilience across regions.", "vi": "Sức khỏe cộng đồng bảo vệ khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming expands long term resilience across regions.", "vi": "Canh tác bền vững mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries expands long term resilience across regions.", "vi": "Thư viện công cộng mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology expands long term resilience across regions.", "vi": "Công nghệ sạch mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training expands long term resilience across regions.", "vi": "Đào tạo nghề mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks expands long term resilience across regions.", "vi": "Công viên đô thị mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research expands long term resilience across regions.", "vi": "Nghiên cứu khoa học mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages expands long term resilience across regions.", "vi": "Tiền lương công bằng mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives expands long term resilience across regions.", "vi": "Kho lưu trữ số mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power expands long term resilience across regions.", "vi": "Điện mặt trời mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Community health expands long term resilience across regions.", "vi": "Sức khỏe cộng đồng mở rộng khả năng chống chịu dài hạn trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming promotes social cohesion across regions.", "vi": "Canh tác bền vững thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries promotes social cohesion across regions.", "vi": "Thư viện công cộng thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology promotes social cohesion across regions.", "vi": "Công nghệ sạch thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training promotes social cohesion across regions.", "vi": "Đào tạo nghề thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks promotes social cohesion across regions.", "vi": "Công viên đô thị thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research promotes social cohesion across regions.", "vi": "Nghiên cứu khoa học thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages promotes social cohesion across regions.", "vi": "Tiền lương công bằng thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives promotes social cohesion across regions.", "vi": "Kho lưu trữ số thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power promotes social cohesion across regions.", "vi": "Điện mặt trời thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health promotes social cohesion across regions.", "vi": "Sức khỏe cộng đồng thúc đẩy sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming supports social cohesion across regions.", "vi": "Canh tác bền vững hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries supports social cohesion across regions.", "vi": "Thư viện công cộng hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology supports social cohesion across regions.", "vi": "Công nghệ sạch hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training supports social cohesion across regions.", "vi": "Đào tạo nghề hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks supports social cohesion across regions.", "vi": "Công viên đô thị hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research supports social cohesion across regions.", "vi": "Nghiên cứu khoa học hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages supports social cohesion across regions.", "vi": "Tiền lương công bằng hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives supports social cohesion across regions.", "vi": "Kho lưu trữ số hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power supports social cohesion across regions.", "vi": "Điện mặt trời hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health supports social cohesion across regions.", "vi": "Sức khỏe cộng đồng hỗ trợ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming strengthens social cohesion across regions.", "vi": "Canh tác bền vững tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries strengthens social cohesion across regions.", "vi": "Thư viện công cộng tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology strengthens social cohesion across regions.", "vi": "Công nghệ sạch tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training strengthens social cohesion across regions.", "vi": "Đào tạo nghề tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks strengthens social cohesion across regions.", "vi": "Công viên đô thị tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research strengthens social cohesion across regions.", "vi": "Nghiên cứu khoa học tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages strengthens social cohesion across regions.", "vi": "Tiền lương công bằng tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives strengthens social cohesion across regions.", "vi": "Kho lưu trữ số tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power strengthens social cohesion across regions.", "vi": "Điện mặt trời tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health strengthens social cohesion across regions.", "vi": "Sức khỏe cộng đồng tăng cường sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming preserves social cohesion across regions.", "vi": "Canh tác bền vững bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries preserves social cohesion across regions.", "vi": "Thư viện công cộng bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology preserves social cohesion across regions.", "vi": "Công nghệ sạch bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training preserves social cohesion across regions.", "vi": "Đào tạo nghề bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks preserves social cohesion across regions.", "vi": "Công viên đô thị bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research preserves social cohesion across regions.", "vi": "Nghiên cứu khoa học bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages preserves social cohesion across regions.", "vi": "Tiền lương công bằng bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives preserves social cohesion across regions.", "vi": "Kho lưu trữ số bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power preserves social cohesion across regions.", "vi": "Điện mặt trời bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health preserves social cohesion across regions.", "vi": "Sức khỏe cộng đồng bảo tồn sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming accelerates social cohesion across regions.", "vi": "Canh tác bền vững đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries accelerates social cohesion across regions.", "vi": "Thư viện công cộng đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology accelerates social cohesion across regions.", "vi": "Công nghệ sạch đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training accelerates social cohesion across regions.", "vi": "Đào tạo nghề đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks accelerates social cohesion across regions.", "vi": "Công viên đô thị đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research accelerates social cohesion across regions.", "vi": "Nghiên cứu khoa học đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages accelerates social cohesion across regions.", "vi": "Tiền lương công bằng đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives accelerates social cohesion across regions.", "vi": "Kho lưu trữ số đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power accelerates social cohesion across regions.", "vi": "Điện mặt trời đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health accelerates social cohesion across regions.", "vi": "Sức khỏe cộng đồng đẩy nhanh sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming improves social cohesion across regions.", "vi": "Canh tác bền vững cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries improves social cohesion across regions.", "vi": "Thư viện công cộng cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology improves social cohesion across regions.", "vi": "Công nghệ sạch cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training improves social cohesion across regions.", "vi": "Đào tạo nghề cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks improves social cohesion across regions.", "vi": "Công viên đô thị cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research improves social cohesion across regions.", "vi": "Nghiên cứu khoa học cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages improves social cohesion across regions.", "vi": "Tiền lương công bằng cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives improves social cohesion across regions.", "vi": "Kho lưu trữ số cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power improves social cohesion across regions.", "vi": "Điện mặt trời cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health improves social cohesion across regions.", "vi": "Sức khỏe cộng đồng cải thiện sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming safeguards social cohesion across regions.", "vi": "Canh tác bền vững bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries safeguards social cohesion across regions.", "vi": "Thư viện công cộng bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology safeguards social cohesion across regions.", "vi": "Công nghệ sạch bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training safeguards social cohesion across regions.", "vi": "Đào tạo nghề bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks safeguards social cohesion across regions.", "vi": "Công viên đô thị bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research safeguards social cohesion across regions.", "vi": "Nghiên cứu khoa học bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages safeguards social cohesion across regions.", "vi": "Tiền lương công bằng bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives safeguards social cohesion across regions.", "vi": "Kho lưu trữ số bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power safeguards social cohesion across regions.", "vi": "Điện mặt trời bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health safeguards social cohesion across regions.", "vi": "Sức khỏe cộng đồng bảo vệ sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming expands social cohesion across regions.", "vi": "Canh tác bền vững mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries expands social cohesion across regions.", "vi": "Thư viện công cộng mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology expands social cohesion across regions.", "vi": "Công nghệ sạch mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training expands social cohesion across regions.", "vi": "Đào tạo nghề mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks expands social cohesion across regions.", "vi": "Công viên đô thị mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research expands social cohesion across regions.", "vi": "Nghiên cứu khoa học mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages expands social cohesion across regions.", "vi": "Tiền lương công bằng mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives expands social cohesion across regions.", "vi": "Kho lưu trữ số mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power expands social cohesion across regions.", "vi": "Điện mặt trời mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Community health expands social cohesion across regions.", "vi": "Sức khỏe cộng đồng mở rộng sự gắn kết xã hội trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming promotes economic stability across regions.", "vi": "Canh tác bền vững thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries promotes economic stability across regions.", "vi": "Thư viện công cộng thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology promotes economic stability across regions.", "vi": "Công nghệ sạch thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training promotes economic stability across regions.", "vi": "Đào tạo nghề thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks promotes economic stability across regions.", "vi": "Công viên đô thị thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research promotes economic stability across regions.", "vi": "Nghiên cứu khoa học thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages promotes economic stability across regions.", "vi": "Tiền lương công bằng thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives promotes economic stability across regions.", "vi": "Kho lưu trữ số thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power promotes economic stability across regions.", "vi": "Điện mặt trời thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Community health promotes economic stability across regions.", "vi": "Sức khỏe cộng đồng thúc đẩy sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming supports economic stability across regions.", "vi": "Canh tác bền vững hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries supports economic stability across regions.", "vi": "Thư viện công cộng hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology supports economic stability across regions.", "vi": "Công nghệ sạch hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training supports economic stability across regions.", "vi": "Đào tạo nghề hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks supports economic stability across regions.", "vi": "Công viên đô thị hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research supports economic stability across regions.", "vi": "Nghiên cứu khoa học hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages supports economic stability across regions.", "vi": "Tiền lương công bằng hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives supports economic stability across regions.", "vi": "Kho lưu trữ số hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power supports economic stability across regions.", "vi": "Điện mặt trời hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Community health supports economic stability across regions.", "vi": "Sức khỏe cộng đồng hỗ trợ sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Sustainable farming strengthens economic stability across regions.", "vi": "Canh tác bền vững tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Public libraries strengthens economic stability across regions.", "vi": "Thư viện công cộng tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Clean technology strengthens economic stability across regions.", "vi": "Công nghệ sạch tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Vocational training strengthens economic stability across regions.", "vi": "Đào tạo nghề tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Urban parks strengthens economic stability across regions.", "vi": "Công viên đô thị tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Scientific research strengthens economic stability across regions.", "vi": "Nghiên cứu khoa học tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Fair wages strengthens economic stability across regions.", "vi": "Tiền lương công bằng tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Digital archives strengthens economic stability across regions.", "vi": "Kho lưu trữ số tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Solar power strengthens economic stability across regions.", "vi": "Điện mặt trời tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "advanced", "en": "Community health strengthens economic stability across regions.", "vi": "Sức khỏe cộng đồng tăng cường sự ổn định kinh tế trên nhiều khu vực."}, {"level": "basic", "en": "The sun rises early.", "vi": "Mặt trời mọc sớm."}, {"level": "basic", "en": "Stars shine at night.", "vi": "Những ngôi sao tỏa sáng vào ban đêm."}, {"level": "basic", "en": "Rain falls on roofs.", "vi": "Mưa rơi trên mái nhà."}, {"level": "basic", "en": "Wind blows gently today.", "vi": "Gió thổi nhẹ hôm nay."}, {"level": "basic", "en": "Snow covers the hill.", "vi": "Tuyết phủ kín ngọn đồi."}, {"level": "basic", "en": "Clouds float in sky.", "vi": "Mây trôi trên bầu trời."}, {"level": "basic", "en": "A frog jumps far.", "vi": "Một con ếch nhảy xa."}, {"level": "basic", "en": "Bees fly near flowers.", "vi": "Ong bay gần những bông hoa."}, {"level": "basic", "en": "Ants carry tiny seeds.", "vi": "Kiến tha những hạt nhỏ."}, {"level": "basic", "en": "Ducks swim in ponds.", "vi": "Vịt bơi trong ao."}, {"level": "basic", "en": "Cows eat green grass.", "vi": "Bò ăn cỏ xanh."}, {"level": "basic", "en": "Horses run on farms.", "vi": "Ngựa chạy trên nông trại."}, {"level": "basic", "en": "Pigs sleep in mud.", "vi": "Lợn ngủ trong bùn."}, {"level": "basic", "en": "Sheep walk on hills.", "vi": "Cừu đi bộ trên đồi."}, {"level": "basic", "en": "Rabbits hop very fast.", "vi": "Thỏ nhảy lò cò rất nhanh."}, {"level": "basic", "en": "Turtles move quite slowly.", "vi": "Rùa di chuyển khá chậm."}, {"level": "basic", "en": "Lions roar in jungles.", "vi": "Sư tử gầm trong rừng."}, {"level": "basic", "en": "Monkeys climb tall trees.", "vi": "Khỉ trèo cây cao."}, {"level": "basic", "en": "Bears love sweet honey.", "vi": "Gấu thích mật ong ngọt."}, {"level": "basic", "en": "Penguins slide on ice.", "vi": "Chim cánh cụt trượt trên băng."}, {"level": "basic", "en": "My pencil is sharp.", "vi": "Bút chì của tôi rất nhọn."}, {"level": "basic", "en": "Her ruler is straight.", "vi": "Thước kẻ của cô ấy thẳng."}, {"level": "basic", "en": "His eraser is clean.", "vi": "Cục tẩy của anh ấy sạch."}, {"level": "basic", "en": "Our classroom is bright.", "vi": "Lớp học của chúng tôi sáng sủa."}, {"level": "basic", "en": "Their teacher is kind.", "vi": "Giáo viên của họ hiền lành."}, {"level": "basic", "en": "This orange is juicy.", "vi": "Quả cam này mọng nước."}, {"level": "basic", "en": "That banana is ripe.", "vi": "Quả chuối kia đã chín."}, {"level": "basic", "en": "The soup is tasty.", "vi": "Món súp này rất ngon."}, {"level": "basic", "en": "The rice is hot.", "vi": "Cơm thì còn nóng."}, {"level": "basic", "en": "The water is clear.", "vi": "Nước thì trong vắt."}, {"level": "basic", "en": "I wipe the table.", "vi": "Tôi lau cái bàn."}, {"level": "basic", "en": "She folds her shirt.", "vi": "Cô ấy gấp áo sơ mi."}, {"level": "basic", "en": "He ties his shoes.", "vi": "Anh ấy buộc dây giày."}, {"level": "basic", "en": "We pack our lunch.", "vi": "Chúng tôi chuẩn bị bữa trưa."}, {"level": "basic", "en": "They plant young trees.", "vi": "Họ trồng cây non."}, {"level": "basic", "en": "My friend waves goodbye.", "vi": "Bạn tôi vẫy tay chào tạm biệt."}, {"level": "basic", "en": "The baby smiles brightly.", "vi": "Em bé mỉm cười rạng rỡ."}, {"level": "basic", "en": "Dad fixes the chair.", "vi": "Bố sửa chiếc ghế."}, {"level": "basic", "en": "Mom waters the plants.", "vi": "Mẹ tưới cây cảnh."}, {"level": "basic", "en": "We share our snacks.", "vi": "Chúng tôi chia sẻ đồ ăn vặt."}, {"level": "basic", "en": "I drink orange juice.", "vi": "Tôi uống nước cam."}, {"level": "basic", "en": "I eat fresh bread.", "vi": "Tôi ăn bánh mì tươi."}, {"level": "basic", "en": "I read a comic.", "vi": "Tôi đọc truyện tranh."}, {"level": "basic", "en": "I play the piano.", "vi": "Tôi chơi đàn piano."}, {"level": "basic", "en": "I ride a scooter.", "vi": "Tôi đi xe tay ga."}, {"level": "basic", "en": "I draw a house.", "vi": "Tôi vẽ một ngôi nhà."}, {"level": "basic", "en": "I sing a song.", "vi": "Tôi hát một bài hát."}, {"level": "basic", "en": "I cook fried eggs.", "vi": "Tôi nấu trứng chiên."}, {"level": "basic", "en": "I wash the cup.", "vi": "Tôi rửa chiếc cốc."}, {"level": "basic", "en": "I open the book.", "vi": "Tôi mở quyển sách."}, {"level": "basic", "en": "I close the bag.", "vi": "Tôi đóng chiếc cặp."}, {"level": "basic", "en": "I jump on grass.", "vi": "Tôi nhảy trên cỏ."}, {"level": "basic", "en": "You drink orange juice.", "vi": "Bạn uống nước cam."}, {"level": "basic", "en": "You eat fresh bread.", "vi": "Bạn ăn bánh mì tươi."}, {"level": "basic", "en": "You read a comic.", "vi": "Bạn đọc truyện tranh."}, {"level": "basic", "en": "You play the piano.", "vi": "Bạn chơi đàn piano."}, {"level": "basic", "en": "You ride a scooter.", "vi": "Bạn đi xe tay ga."}, {"level": "basic", "en": "You draw a house.", "vi": "Bạn vẽ một ngôi nhà."}, {"level": "basic", "en": "You sing a song.", "vi": "Bạn hát một bài hát."}, {"level": "basic", "en": "You cook fried eggs.", "vi": "Bạn nấu trứng chiên."}, {"level": "basic", "en": "You wash the cup.", "vi": "Bạn rửa chiếc cốc."}, {"level": "basic", "en": "You open the book.", "vi": "Bạn mở quyển sách."}, {"level": "basic", "en": "You close the bag.", "vi": "Bạn đóng chiếc cặp."}, {"level": "basic", "en": "You jump on grass.", "vi": "Bạn nhảy trên cỏ."}, {"level": "basic", "en": "We drink orange juice.", "vi": "Chúng tôi uống nước cam."}, {"level": "basic", "en": "We eat fresh bread.", "vi": "Chúng tôi ăn bánh mì tươi."}, {"level": "basic", "en": "We read a comic.", "vi": "Chúng tôi đọc truyện tranh."}, {"level": "basic", "en": "We play the piano.", "vi": "Chúng tôi chơi đàn piano."}, {"level": "basic", "en": "We ride a scooter.", "vi": "Chúng tôi đi xe tay ga."}, {"level": "basic", "en": "We draw a house.", "vi": "Chúng tôi vẽ một ngôi nhà."}, {"level": "basic", "en": "We sing a song.", "vi": "Chúng tôi hát một bài hát."}, {"level": "basic", "en": "We cook fried eggs.", "vi": "Chúng tôi nấu trứng chiên."}, {"level": "basic", "en": "We wash the cup.", "vi": "Chúng tôi rửa chiếc cốc."}, {"level": "basic", "en": "We open the book.", "vi": "Chúng tôi mở quyển sách."}, {"level": "basic", "en": "We close the bag.", "vi": "Chúng tôi đóng chiếc cặp."}, {"level": "basic", "en": "We jump on grass.", "vi": "Chúng tôi nhảy trên cỏ."}, {"level": "basic", "en": "They drink orange juice.", "vi": "Họ uống nước cam."}, {"level": "basic", "en": "They eat fresh bread.", "vi": "Họ ăn bánh mì tươi."}, {"level": "basic", "en": "They read a comic.", "vi": "Họ đọc truyện tranh."}, {"level": "basic", "en": "They play the piano.", "vi": "Họ chơi đàn piano."}, {"level": "basic", "en": "They ride a scooter.", "vi": "Họ đi xe tay ga."}, {"level": "basic", "en": "They draw a house.", "vi": "Họ vẽ một ngôi nhà."}, {"level": "basic", "en": "They sing a song.", "vi": "Họ hát một bài hát."}, {"level": "basic", "en": "They cook fried eggs.", "vi": "Họ nấu trứng chiên."}, {"level": "basic", "en": "They wash the cup.", "vi": "Họ rửa chiếc cốc."}, {"level": "basic", "en": "They open the book.", "vi": "Họ mở quyển sách."}, {"level": "basic", "en": "They close the bag.", "vi": "Họ đóng chiếc cặp."}, {"level": "basic", "en": "They jump on grass.", "vi": "Họ nhảy trên cỏ."}, {"level": "basic", "en": "She drinks orange juice.", "vi": "Cô ấy uống nước cam."}, {"level": "basic", "en": "She eats fresh bread.", "vi": "Cô ấy ăn bánh mì tươi."}, {"level": "basic", "en": "She reads a comic.", "vi": "Cô ấy đọc truyện tranh."}, {"level": "basic", "en": "She plays the piano.", "vi": "Cô ấy chơi đàn piano."}, {"level": "basic", "en": "She rides a scooter.", "vi": "Cô ấy đi xe tay ga."}, {"level": "basic", "en": "She draws a house.", "vi": "Cô ấy vẽ một ngôi nhà."}, {"level": "basic", "en": "She sings a song.", "vi": "Cô ấy hát một bài hát."}, {"level": "basic", "en": "She cooks fried eggs.", "vi": "Cô ấy nấu trứng chiên."}, {"level": "basic", "en": "She washes the cup.", "vi": "Cô ấy rửa chiếc cốc."}, {"level": "basic", "en": "She opens the book.", "vi": "Cô ấy mở quyển sách."}, {"level": "basic", "en": "She closes the bag.", "vi": "Cô ấy đóng chiếc cặp."}, {"level": "basic", "en": "She jumps on grass.", "vi": "Cô ấy nhảy trên cỏ."}, {"level": "basic", "en": "He drinks orange juice.", "vi": "Anh ấy uống nước cam."}, {"level": "basic", "en": "He eats fresh bread.", "vi": "Anh ấy ăn bánh mì tươi."}, {"level": "basic", "en": "He reads a comic.", "vi": "Anh ấy đọc truyện tranh."}, {"level": "basic", "en": "He plays the piano.", "vi": "Anh ấy chơi đàn piano."}, {"level": "basic", "en": "He rides a scooter.", "vi": "Anh ấy đi xe tay ga."}, {"level": "basic", "en": "He draws a house.", "vi": "Anh ấy vẽ một ngôi nhà."}, {"level": "basic", "en": "He sings a song.", "vi": "Anh ấy hát một bài hát."}, {"level": "basic", "en": "He cooks fried eggs.", "vi": "Anh ấy nấu trứng chiên."}, {"level": "basic", "en": "He washes the cup.", "vi": "Anh ấy rửa chiếc cốc."}, {"level": "basic", "en": "He opens the book.", "vi": "Anh ấy mở quyển sách."}, {"level": "basic", "en": "He closes the bag.", "vi": "Anh ấy đóng chiếc cặp."}, {"level": "basic", "en": "He jumps on grass.", "vi": "Anh ấy nhảy trên cỏ."}, {"level": "basic", "en": "My brother drinks orange juice.", "vi": "Anh tôi uống nước cam."}, {"level": "basic", "en": "My brother eats fresh bread.", "vi": "Anh tôi ăn bánh mì tươi."}, {"level": "basic", "en": "My brother reads a comic.", "vi": "Anh tôi đọc truyện tranh."}, {"level": "basic", "en": "My brother plays the piano.", "vi": "Anh tôi chơi đàn piano."}, {"level": "basic", "en": "My brother rides a scooter.", "vi": "Anh tôi đi xe tay ga."}, {"level": "basic", "en": "My brother draws a house.", "vi": "Anh tôi vẽ một ngôi nhà."}, {"level": "basic", "en": "My brother sings a song.", "vi": "Anh tôi hát một bài hát."}, {"level": "basic", "en": "My brother cooks fried eggs.", "vi": "Anh tôi nấu trứng chiên."}, {"level": "basic", "en": "My brother washes the cup.", "vi": "Anh tôi rửa chiếc cốc."}, {"level": "basic", "en": "My brother opens the book.", "vi": "Anh tôi mở quyển sách."}, {"level": "basic", "en": "My brother closes the bag.", "vi": "Anh tôi đóng chiếc cặp."}, {"level": "basic", "en": "My brother jumps on grass.", "vi": "Anh tôi nhảy trên cỏ."}, {"level": "basic", "en": "My sister drinks orange juice.", "vi": "Em tôi uống nước cam."}, {"level": "basic", "en": "My sister eats fresh bread.", "vi": "Em tôi ăn bánh mì tươi."}, {"level": "basic", "en": "My sister reads a comic.", "vi": "Em tôi đọc truyện tranh."}, {"level": "basic", "en": "My sister plays the piano.", "vi": "Em tôi chơi đàn piano."}, {"level": "basic", "en": "My sister rides a scooter.", "vi": "Em tôi đi xe tay ga."}, {"level": "basic", "en": "My sister draws a house.", "vi": "Em tôi vẽ một ngôi nhà."}, {"level": "basic", "en": "My sister sings a song.", "vi": "Em tôi hát một bài hát."}, {"level": "basic", "en": "My sister cooks fried eggs.", "vi": "Em tôi nấu trứng chiên."}, {"level": "basic", "en": "My sister washes the cup.", "vi": "Em tôi rửa chiếc cốc."}, {"level": "basic", "en": "My sister opens the book.", "vi": "Em tôi mở quyển sách."}, {"level": "basic", "en": "My sister closes the bag.", "vi": "Em tôi đóng chiếc cặp."}, {"level": "basic", "en": "My sister jumps on grass.", "vi": "Em tôi nhảy trên cỏ."}, {"level": "basic", "en": "Grandpa drinks orange juice.", "vi": "Ông tôi uống nước cam."}, {"level": "basic", "en": "Grandpa eats fresh bread.", "vi": "Ông tôi ăn bánh mì tươi."}, {"level": "basic", "en": "Grandpa reads a comic.", "vi": "Ông tôi đọc truyện tranh."}, {"level": "basic", "en": "Grandpa plays the piano.", "vi": "Ông tôi chơi đàn piano."}, {"level": "intermediate", "en": "Could you repeat that slowly?.", "vi": "Bạn có thể nhắc lại chậm hơn không?."}, {"level": "intermediate", "en": "Let us meet at eight.", "vi": "Hãy gặp nhau lúc tám giờ nhé."}, {"level": "intermediate", "en": "I will call you back.", "vi": "Tôi sẽ gọi lại cho bạn."}, {"level": "intermediate", "en": "She prefers tea over coffee.", "vi": "Cô ấy thích trà hơn cà phê."}, {"level": "intermediate", "en": "We walked along the river.", "vi": "Chúng tôi đi dạo dọc bờ sông."}, {"level": "intermediate", "en": "He forgot his password again.", "vi": "Anh ấy lại quên mật khẩu rồi."}, {"level": "intermediate", "en": "They are learning English online.", "vi": "Họ đang học tiếng Anh trực tuyến."}, {"level": "intermediate", "en": "Please turn off the lights.", "vi": "Vui lòng tắt đèn giúp."}, {"level": "intermediate", "en": "The shop opens at seven.", "vi": "Cửa hàng mở cửa lúc bảy giờ."}, {"level": "intermediate", "en": "I enjoyed the weekend trip.", "vi": "Tôi rất thích chuyến đi cuối tuần."}, {"level": "intermediate", "en": "She took notes during class.", "vi": "Cô ấy ghi chép trong suốt giờ học."}, {"level": "intermediate", "en": "We arrived ten minutes early.", "vi": "Chúng tôi đến sớm mười phút."}, {"level": "intermediate", "en": "He fixed the wifi router.", "vi": "Anh ấy đã sửa bộ phát wifi."}, {"level": "intermediate", "en": "They planned a surprise party.", "vi": "Họ đã lên kế hoạch tiệc bất ngờ."}, {"level": "intermediate", "en": "I need a quiet place.", "vi": "Tôi cần một nơi yên tĩnh."}, {"level": "intermediate", "en": "The bus stops right here.", "vi": "Xe buýt dừng ngay tại đây."}, {"level": "intermediate", "en": "She bought fresh vegetables today.", "vi": "Cô ấy đã mua rau tươi hôm nay."}, {"level": "intermediate", "en": "We practiced listening for hours.", "vi": "Chúng tôi luyện nghe suốt nhiều giờ."}, {"level": "intermediate", "en": "He sent the link earlier.", "vi": "Anh ấy đã gửi đường dẫn sớm hơn."}, {"level": "intermediate", "en": "They stayed at a homestay.", "vi": "Họ đã ở tại nhà dân địa phương."}, {"level": "intermediate", "en": "Nam booked a train ticket.", "vi": "Nam đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "Nam prepared the slide deck.", "vi": "Nam đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "Nam answered the phone call.", "vi": "Nam đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "Nam checked the hotel bill.", "vi": "Nam đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "Nam joined the morning call.", "vi": "Nam đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "Nam shared useful study tips.", "vi": "Nam đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "Nam arrived before the bell.", "vi": "Nam đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "Nam saved the draft file.", "vi": "Nam đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "Nam ordered a hot coffee.", "vi": "Nam đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "Nam helped carry heavy boxes.", "vi": "Nam đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "Nam wrote a short note.", "vi": "Nam đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "Nam cleaned the meeting room.", "vi": "Nam đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "Lan booked a train ticket.", "vi": "Lan đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "Lan prepared the slide deck.", "vi": "Lan đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "Lan answered the phone call.", "vi": "Lan đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "Lan checked the hotel bill.", "vi": "Lan đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "Lan joined the morning call.", "vi": "Lan đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "Lan shared useful study tips.", "vi": "Lan đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "Lan arrived before the bell.", "vi": "Lan đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "Lan saved the draft file.", "vi": "Lan đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "Lan ordered a hot coffee.", "vi": "Lan đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "Lan helped carry heavy boxes.", "vi": "Lan đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "Lan wrote a short note.", "vi": "Lan đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "Lan cleaned the meeting room.", "vi": "Lan đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "Minh booked a train ticket.", "vi": "Minh đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "Minh prepared the slide deck.", "vi": "Minh đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "Minh answered the phone call.", "vi": "Minh đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "Minh checked the hotel bill.", "vi": "Minh đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "Minh joined the morning call.", "vi": "Minh đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "Minh shared useful study tips.", "vi": "Minh đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "Minh arrived before the bell.", "vi": "Minh đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "Minh saved the draft file.", "vi": "Minh đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "Minh ordered a hot coffee.", "vi": "Minh đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "Minh helped carry heavy boxes.", "vi": "Minh đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "Minh wrote a short note.", "vi": "Minh đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "Minh cleaned the meeting room.", "vi": "Minh đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "Hoa booked a train ticket.", "vi": "Hoa đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "Hoa prepared the slide deck.", "vi": "Hoa đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "Hoa answered the phone call.", "vi": "Hoa đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "Hoa checked the hotel bill.", "vi": "Hoa đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "Hoa joined the morning call.", "vi": "Hoa đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "Hoa shared useful study tips.", "vi": "Hoa đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "Hoa arrived before the bell.", "vi": "Hoa đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "Hoa saved the draft file.", "vi": "Hoa đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "Hoa ordered a hot coffee.", "vi": "Hoa đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "Hoa helped carry heavy boxes.", "vi": "Hoa đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "Hoa wrote a short note.", "vi": "Hoa đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "Hoa cleaned the meeting room.", "vi": "Hoa đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "We booked a train ticket.", "vi": "Chúng tôi đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "We prepared the slide deck.", "vi": "Chúng tôi đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "We answered the phone call.", "vi": "Chúng tôi đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "We checked the hotel bill.", "vi": "Chúng tôi đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "We joined the morning call.", "vi": "Chúng tôi đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "We shared useful study tips.", "vi": "Chúng tôi đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "We arrived before the bell.", "vi": "Chúng tôi đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "We saved the draft file.", "vi": "Chúng tôi đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "We ordered a hot coffee.", "vi": "Chúng tôi đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "We helped carry heavy boxes.", "vi": "Chúng tôi đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "We wrote a short note.", "vi": "Chúng tôi đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "We cleaned the meeting room.", "vi": "Chúng tôi đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "They booked a train ticket.", "vi": "Họ đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "They prepared the slide deck.", "vi": "Họ đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "They answered the phone call.", "vi": "Họ đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "They checked the hotel bill.", "vi": "Họ đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "They joined the morning call.", "vi": "Họ đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "They shared useful study tips.", "vi": "Họ đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "They arrived before the bell.", "vi": "Họ đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "They saved the draft file.", "vi": "Họ đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "They ordered a hot coffee.", "vi": "Họ đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "They helped carry heavy boxes.", "vi": "Họ đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "They wrote a short note.", "vi": "Họ đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "They cleaned the meeting room.", "vi": "Họ đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "She booked a train ticket.", "vi": "Cô ấy đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "She prepared the slide deck.", "vi": "Cô ấy đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "She answered the phone call.", "vi": "Cô ấy đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "She checked the hotel bill.", "vi": "Cô ấy đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "She joined the morning call.", "vi": "Cô ấy đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "She shared useful study tips.", "vi": "Cô ấy đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "She arrived before the bell.", "vi": "Cô ấy đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "She saved the draft file.", "vi": "Cô ấy đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "She ordered a hot coffee.", "vi": "Cô ấy đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "She helped carry heavy boxes.", "vi": "Cô ấy đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "She wrote a short note.", "vi": "Cô ấy đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "She cleaned the meeting room.", "vi": "Cô ấy đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "He booked a train ticket.", "vi": "Anh ấy đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "He prepared the slide deck.", "vi": "Anh ấy đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "He answered the phone call.", "vi": "Anh ấy đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "He checked the hotel bill.", "vi": "Anh ấy đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "He joined the morning call.", "vi": "Anh ấy đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "He shared useful study tips.", "vi": "Anh ấy đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "He arrived before the bell.", "vi": "Anh ấy đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "He saved the draft file.", "vi": "Anh ấy đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "He ordered a hot coffee.", "vi": "Anh ấy đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "He helped carry heavy boxes.", "vi": "Anh ấy đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "He wrote a short note.", "vi": "Anh ấy đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "He cleaned the meeting room.", "vi": "Anh ấy đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "Our group booked a train ticket.", "vi": "Nhóm chúng tôi đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "Our group prepared the slide deck.", "vi": "Nhóm chúng tôi đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "Our group answered the phone call.", "vi": "Nhóm chúng tôi đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "Our group checked the hotel bill.", "vi": "Nhóm chúng tôi đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "Our group joined the morning call.", "vi": "Nhóm chúng tôi đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "Our group shared useful study tips.", "vi": "Nhóm chúng tôi đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "Our group arrived before the bell.", "vi": "Nhóm chúng tôi đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "Our group saved the draft file.", "vi": "Nhóm chúng tôi đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "Our group ordered a hot coffee.", "vi": "Nhóm chúng tôi đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "Our group helped carry heavy boxes.", "vi": "Nhóm chúng tôi đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "Our group wrote a short note.", "vi": "Nhóm chúng tôi đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "Our group cleaned the meeting room.", "vi": "Nhóm chúng tôi đã dọn dẹp phòng họp."}, {"level": "intermediate", "en": "The staff booked a train ticket.", "vi": "Đội ngũ nhân viên đã đặt vé tàu hỏa."}, {"level": "intermediate", "en": "The staff prepared the slide deck.", "vi": "Đội ngũ nhân viên đã chuẩn bị bộ slide."}, {"level": "intermediate", "en": "The staff answered the phone call.", "vi": "Đội ngũ nhân viên đã trả lời cuộc gọi."}, {"level": "intermediate", "en": "The staff checked the hotel bill.", "vi": "Đội ngũ nhân viên đã kiểm tra hóa đơn khách sạn."}, {"level": "intermediate", "en": "The staff joined the morning call.", "vi": "Đội ngũ nhân viên đã tham gia cuộc họp sáng."}, {"level": "intermediate", "en": "The staff shared useful study tips.", "vi": "Đội ngũ nhân viên đã chia sẻ mẹo học hữu ích."}, {"level": "intermediate", "en": "The staff arrived before the bell.", "vi": "Đội ngũ nhân viên đã đến trước khi chuông reo."}, {"level": "intermediate", "en": "The staff saved the draft file.", "vi": "Đội ngũ nhân viên đã lưu tệp bản nháp."}, {"level": "intermediate", "en": "The staff ordered a hot coffee.", "vi": "Đội ngũ nhân viên đã gọi một ly cà phê nóng."}, {"level": "intermediate", "en": "The staff helped carry heavy boxes.", "vi": "Đội ngũ nhân viên đã giúp mang thùng nặng."}, {"level": "intermediate", "en": "The staff wrote a short note.", "vi": "Đội ngũ nhân viên đã viết một lời nhắn ngắn."}, {"level": "intermediate", "en": "The staff cleaned the meeting room.", "vi": "Đội ngũ nhân viên đã dọn dẹp phòng họp."}, {"level": "advanced", "en": "Data privacy requires strict safeguards.", "vi": "Quyền riêng tư dữ liệu đòi hỏi biện pháp bảo vệ nghiêm ngặt."}, {"level": "advanced", "en": "Circular design minimizes raw waste.", "vi": "Thiết kế tuần hoàn giảm thiểu chất thải nguyên liệu thô."}, {"level": "advanced", "en": "Early warning systems save lives.", "vi": "Hệ thống cảnh báo sớm giúp cứu sống con người."}, {"level": "advanced", "en": "Cross border cooperation speeds recovery.", "vi": "Hợp tác xuyên biên giới đẩy nhanh quá trình phục hồi."}, {"level": "advanced", "en": "Affordable housing stabilizes local communities.", "vi": "Nhà ở giá hợp lý giúp ổn định cộng đồng địa phương."}, {"level": "advanced", "en": "Peer review upholds research quality.", "vi": "Phản biện đồng đẳng duy trì chất lượng nghiên cứu."}, {"level": "advanced", "en": "Adaptive reuse preserves historic landmarks.", "vi": "Tái sử dụng thích ứng giúp bảo tồn công trình lịch sử."}, {"level": "advanced", "en": "Transparent reporting deters financial misuse.", "vi": "Báo cáo minh bạch ngăn chặn lạm dụng tài chính."}, {"level": "advanced", "en": "Vocational pathways bridge skill gaps.", "vi": "Lộ trình đào tạo nghề thu hẹp khoảng cách kỹ năng."}, {"level": "advanced", "en": "Soil conservation prevents severe erosion.", "vi": "Bảo tồn đất ngăn ngừa xói mòn nghiêm trọng."}, {"level": "advanced", "en": "Energy efficiency cuts household bills.", "vi": "Hiệu quả năng lượng giúp giảm hóa đơn hộ gia đình."}, {"level": "advanced", "en": "Public health relies on clean sanitation.", "vi": "Sức khỏe cộng đồng dựa vào vệ sinh sạch sẽ."}, {"level": "advanced", "en": "Open source software accelerates learning.", "vi": "Phần mềm mã nguồn mở thúc đẩy việc học tập."}, {"level": "advanced", "en": "Urban forestry cools overheating streets.", "vi": "Trồng cây đô thị làm mát các tuyến phố quá nóng."}, {"level": "advanced", "en": "Financial literacy empowers young adults.", "vi": "Kiến thức tài chính trao quyền cho người trẻ."}, {"level": "advanced", "en": "Reliable logistics keep supply chains steady.", "vi": "Hậu cần đáng tin cậy giữ chuỗi cung ứng ổn định."}, {"level": "advanced", "en": "Inclusive classrooms welcome diverse learners.", "vi": "Lớp học hòa nhập chào đón người học đa dạng."}, {"level": "advanced", "en": "Water recycling eases seasonal shortages.", "vi": "Tái chế nước làm giảm tình trạng thiếu hụt theo mùa."}, {"level": "advanced", "en": "Ethical governance earns lasting credibility.", "vi": "Quản trị có đạo đức tạo dựng uy tín lâu dài."}, {"level": "advanced", "en": "Continuous feedback refines public services.", "vi": "Phản hồi liên tục giúp hoàn thiện dịch vụ công."}, {"level": "advanced", "en": "Public transit reduces waste.", "vi": "Giao thông công cộng giảm chất thải."}, {"level": "advanced", "en": "Public transit improves safety.", "vi": "Giao thông công cộng nâng cao an toàn."}, {"level": "advanced", "en": "Public transit builds resilience.", "vi": "Giao thông công cộng xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Public transit lowers emissions.", "vi": "Giao thông công cộng giảm lượng khí thải."}, {"level": "advanced", "en": "Public transit supports growth.", "vi": "Giao thông công cộng hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Public transit protects habitats.", "vi": "Giao thông công cộng bảo vệ môi trường sống."}, {"level": "advanced", "en": "Public transit broadens access.", "vi": "Giao thông công cộng mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Public transit fosters innovation.", "vi": "Giao thông công cộng thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Public transit strengthens trust.", "vi": "Giao thông công cộng củng cố niềm tin."}, {"level": "advanced", "en": "Public transit saves resources.", "vi": "Giao thông công cộng tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Public transit cuts congestion.", "vi": "Giao thông công cộng giảm ùn tắc."}, {"level": "advanced", "en": "Public transit raises standards.", "vi": "Giao thông công cộng nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Digital tools reduces waste.", "vi": "Công cụ số giảm chất thải."}, {"level": "advanced", "en": "Digital tools improves safety.", "vi": "Công cụ số nâng cao an toàn."}, {"level": "advanced", "en": "Digital tools builds resilience.", "vi": "Công cụ số xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Digital tools lowers emissions.", "vi": "Công cụ số giảm lượng khí thải."}, {"level": "advanced", "en": "Digital tools supports growth.", "vi": "Công cụ số hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Digital tools protects habitats.", "vi": "Công cụ số bảo vệ môi trường sống."}, {"level": "advanced", "en": "Digital tools broadens access.", "vi": "Công cụ số mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Digital tools fosters innovation.", "vi": "Công cụ số thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Digital tools strengthens trust.", "vi": "Công cụ số củng cố niềm tin."}, {"level": "advanced", "en": "Digital tools saves resources.", "vi": "Công cụ số tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Digital tools cuts congestion.", "vi": "Công cụ số giảm ùn tắc."}, {"level": "advanced", "en": "Digital tools raises standards.", "vi": "Công cụ số nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Clean energy reduces waste.", "vi": "Năng lượng sạch giảm chất thải."}, {"level": "advanced", "en": "Clean energy improves safety.", "vi": "Năng lượng sạch nâng cao an toàn."}, {"level": "advanced", "en": "Clean energy builds resilience.", "vi": "Năng lượng sạch xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Clean energy lowers emissions.", "vi": "Năng lượng sạch giảm lượng khí thải."}, {"level": "advanced", "en": "Clean energy supports growth.", "vi": "Năng lượng sạch hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Clean energy protects habitats.", "vi": "Năng lượng sạch bảo vệ môi trường sống."}, {"level": "advanced", "en": "Clean energy broadens access.", "vi": "Năng lượng sạch mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Clean energy fosters innovation.", "vi": "Năng lượng sạch thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Clean energy strengthens trust.", "vi": "Năng lượng sạch củng cố niềm tin."}, {"level": "advanced", "en": "Clean energy saves resources.", "vi": "Năng lượng sạch tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Clean energy cuts congestion.", "vi": "Năng lượng sạch giảm ùn tắc."}, {"level": "advanced", "en": "Clean energy raises standards.", "vi": "Năng lượng sạch nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Lifelong learning reduces waste.", "vi": "Học tập suốt đời giảm chất thải."}, {"level": "advanced", "en": "Lifelong learning improves safety.", "vi": "Học tập suốt đời nâng cao an toàn."}, {"level": "advanced", "en": "Lifelong learning builds resilience.", "vi": "Học tập suốt đời xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Lifelong learning lowers emissions.", "vi": "Học tập suốt đời giảm lượng khí thải."}, {"level": "advanced", "en": "Lifelong learning supports growth.", "vi": "Học tập suốt đời hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Lifelong learning protects habitats.", "vi": "Học tập suốt đời bảo vệ môi trường sống."}, {"level": "advanced", "en": "Lifelong learning broadens access.", "vi": "Học tập suốt đời mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Lifelong learning fosters innovation.", "vi": "Học tập suốt đời thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Lifelong learning strengthens trust.", "vi": "Học tập suốt đời củng cố niềm tin."}, {"level": "advanced", "en": "Lifelong learning saves resources.", "vi": "Học tập suốt đời tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Lifelong learning cuts congestion.", "vi": "Học tập suốt đời giảm ùn tắc."}, {"level": "advanced", "en": "Lifelong learning raises standards.", "vi": "Học tập suốt đời nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Open data reduces waste.", "vi": "Dữ liệu mở giảm chất thải."}, {"level": "advanced", "en": "Open data improves safety.", "vi": "Dữ liệu mở nâng cao an toàn."}, {"level": "advanced", "en": "Open data builds resilience.", "vi": "Dữ liệu mở xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Open data lowers emissions.", "vi": "Dữ liệu mở giảm lượng khí thải."}, {"level": "advanced", "en": "Open data supports growth.", "vi": "Dữ liệu mở hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Open data protects habitats.", "vi": "Dữ liệu mở bảo vệ môi trường sống."}, {"level": "advanced", "en": "Open data broadens access.", "vi": "Dữ liệu mở mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Open data fosters innovation.", "vi": "Dữ liệu mở thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Open data strengthens trust.", "vi": "Dữ liệu mở củng cố niềm tin."}, {"level": "advanced", "en": "Open data saves resources.", "vi": "Dữ liệu mở tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Open data cuts congestion.", "vi": "Dữ liệu mở giảm ùn tắc."}, {"level": "advanced", "en": "Open data raises standards.", "vi": "Dữ liệu mở nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Smart grids reduces waste.", "vi": "Lưới điện thông minh giảm chất thải."}, {"level": "advanced", "en": "Smart grids improves safety.", "vi": "Lưới điện thông minh nâng cao an toàn."}, {"level": "advanced", "en": "Smart grids builds resilience.", "vi": "Lưới điện thông minh xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Smart grids lowers emissions.", "vi": "Lưới điện thông minh giảm lượng khí thải."}, {"level": "advanced", "en": "Smart grids supports growth.", "vi": "Lưới điện thông minh hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Smart grids protects habitats.", "vi": "Lưới điện thông minh bảo vệ môi trường sống."}, {"level": "advanced", "en": "Smart grids broadens access.", "vi": "Lưới điện thông minh mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Smart grids fosters innovation.", "vi": "Lưới điện thông minh thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Smart grids strengthens trust.", "vi": "Lưới điện thông minh củng cố niềm tin."}, {"level": "advanced", "en": "Smart grids saves resources.", "vi": "Lưới điện thông minh tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Smart grids cuts congestion.", "vi": "Lưới điện thông minh giảm ùn tắc."}, {"level": "advanced", "en": "Smart grids raises standards.", "vi": "Lưới điện thông minh nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Green spaces reduces waste.", "vi": "Không gian xanh giảm chất thải."}, {"level": "advanced", "en": "Green spaces improves safety.", "vi": "Không gian xanh nâng cao an toàn."}, {"level": "advanced", "en": "Green spaces builds resilience.", "vi": "Không gian xanh xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Green spaces lowers emissions.", "vi": "Không gian xanh giảm lượng khí thải."}, {"level": "advanced", "en": "Green spaces supports growth.", "vi": "Không gian xanh hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Green spaces protects habitats.", "vi": "Không gian xanh bảo vệ môi trường sống."}, {"level": "advanced", "en": "Green spaces broadens access.", "vi": "Không gian xanh mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Green spaces fosters innovation.", "vi": "Không gian xanh thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Green spaces strengthens trust.", "vi": "Không gian xanh củng cố niềm tin."}, {"level": "advanced", "en": "Green spaces saves resources.", "vi": "Không gian xanh tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Green spaces cuts congestion.", "vi": "Không gian xanh giảm ùn tắc."}, {"level": "advanced", "en": "Green spaces raises standards.", "vi": "Không gian xanh nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Civic habits reduces waste.", "vi": "Thói quen công dân giảm chất thải."}, {"level": "advanced", "en": "Civic habits improves safety.", "vi": "Thói quen công dân nâng cao an toàn."}, {"level": "advanced", "en": "Civic habits builds resilience.", "vi": "Thói quen công dân xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Civic habits lowers emissions.", "vi": "Thói quen công dân giảm lượng khí thải."}, {"level": "advanced", "en": "Civic habits supports growth.", "vi": "Thói quen công dân hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Civic habits protects habitats.", "vi": "Thói quen công dân bảo vệ môi trường sống."}, {"level": "advanced", "en": "Civic habits broadens access.", "vi": "Thói quen công dân mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Civic habits fosters innovation.", "vi": "Thói quen công dân thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Civic habits strengthens trust.", "vi": "Thói quen công dân củng cố niềm tin."}, {"level": "advanced", "en": "Civic habits saves resources.", "vi": "Thói quen công dân tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Civic habits cuts congestion.", "vi": "Thói quen công dân giảm ùn tắc."}, {"level": "advanced", "en": "Civic habits raises standards.", "vi": "Thói quen công dân nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Local craft reduces waste.", "vi": "Nghề thủ công địa phương giảm chất thải."}, {"level": "advanced", "en": "Local craft improves safety.", "vi": "Nghề thủ công địa phương nâng cao an toàn."}, {"level": "advanced", "en": "Local craft builds resilience.", "vi": "Nghề thủ công địa phương xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Local craft lowers emissions.", "vi": "Nghề thủ công địa phương giảm lượng khí thải."}, {"level": "advanced", "en": "Local craft supports growth.", "vi": "Nghề thủ công địa phương hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Local craft protects habitats.", "vi": "Nghề thủ công địa phương bảo vệ môi trường sống."}, {"level": "advanced", "en": "Local craft broadens access.", "vi": "Nghề thủ công địa phương mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Local craft fosters innovation.", "vi": "Nghề thủ công địa phương thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Local craft strengthens trust.", "vi": "Nghề thủ công địa phương củng cố niềm tin."}, {"level": "advanced", "en": "Local craft saves resources.", "vi": "Nghề thủ công địa phương tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Local craft cuts congestion.", "vi": "Nghề thủ công địa phương giảm ùn tắc."}, {"level": "advanced", "en": "Local craft raises standards.", "vi": "Nghề thủ công địa phương nâng cao tiêu chuẩn."}, {"level": "advanced", "en": "Coastal wetlands reduces waste.", "vi": "Vùng đất ngập nước ven biển giảm chất thải."}, {"level": "advanced", "en": "Coastal wetlands improves safety.", "vi": "Vùng đất ngập nước ven biển nâng cao an toàn."}, {"level": "advanced", "en": "Coastal wetlands builds resilience.", "vi": "Vùng đất ngập nước ven biển xây dựng khả năng chống chịu."}, {"level": "advanced", "en": "Coastal wetlands lowers emissions.", "vi": "Vùng đất ngập nước ven biển giảm lượng khí thải."}, {"level": "advanced", "en": "Coastal wetlands supports growth.", "vi": "Vùng đất ngập nước ven biển hỗ trợ sự phát triển."}, {"level": "advanced", "en": "Coastal wetlands protects habitats.", "vi": "Vùng đất ngập nước ven biển bảo vệ môi trường sống."}, {"level": "advanced", "en": "Coastal wetlands broadens access.", "vi": "Vùng đất ngập nước ven biển mở rộng khả năng tiếp cận."}, {"level": "advanced", "en": "Coastal wetlands fosters innovation.", "vi": "Vùng đất ngập nước ven biển thúc đẩy đổi mới sáng tạo."}, {"level": "advanced", "en": "Coastal wetlands strengthens trust.", "vi": "Vùng đất ngập nước ven biển củng cố niềm tin."}, {"level": "advanced", "en": "Coastal wetlands saves resources.", "vi": "Vùng đất ngập nước ven biển tiết kiệm tài nguyên."}, {"level": "advanced", "en": "Coastal wetlands cuts congestion.", "vi": "Vùng đất ngập nước ven biển giảm ùn tắc."}, {"level": "advanced", "en": "Coastal wetlands raises standards.", "vi": "Vùng đất ngập nước ven biển nâng cao tiêu chuẩn."}];
+
+const WIN_NOTES = [
+  "Tuyệt vời! Băng chuyền đã vận chuyển câu hoàn chỉnh và ghi +10 điểm!",
+  "Rất chuẩn xác! Thao tác câu lon và xếp câu của bạn rất nhịp nhàng!",
+  "Làm tốt lắm! Tiếp tục câu đúng thứ tự để chinh phục mốc 100 điểm nhé!",
+  "Rất mượt! Nhịp phản xạ của bạn đang lên tay từng chuyến xe!"
+];
+
+const ENCOURAGE_MESSAGES = [
+  "Không sao cả! Thời gian chỉ là một thử thách nhỏ. Bạn đã nỗ lực rất đáng khen — nghỉ một nhịp rồi chơi lại nhé!",
+  "Đừng nản lòng nhé! Mỗi lần luyện tập đều giúp bạn quen hơn với mặt chữ và cấu trúc câu. Thử lại một lần nữa nào!",
+  "Bạn đã làm rất cố gắng rồi! Hãy chọn mốc thời gian thoải mái hơn và bắt đầu lại thật vui vẻ nhé!"
+];
+
+const MILESTONE_100_MESSAGES = [
+  "Chúc mừng bạn đã xuất sắc đạt mốc 100 điểm! Sự kiên trì và phản xạ nhanh nhạy của bạn thật tuyệt vời!",
+  "Xin chúc mừng! Bạn vừa chạm mốc 100 điểm rực rỡ — hãy giữ vững phong độ và chinh phục thêm nhiều câu tiếng Anh hơn nữa nhé!"
+];
+
+class SoundManager {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.bgmRunning = false;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+  tone(freq, duration, type = "sine", delay = 0, gainVal = 0.14) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+  startBgm() {
+    this.stopBgm();
+    if (!this.enabled) return;
+    this.init();
+    this.bgmRunning = true;
+    this.bgmStep = 0;
+    const melody = [261.63, 329.63, 392.00, 329.63, 349.23, 440.00, 392.00, 329.63];
+    this.bgmTimer = setInterval(() => {
+      if (!this.enabled || !this.bgmRunning) return;
+      const f = melody[this.bgmStep % melody.length];
+      this.tone(f, 0.22, "sine", 0, 0.045);
+      this.bgmStep += 1;
+    }, 340);
+  }
+  stopBgm() {
+    this.bgmRunning = false;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+  playHookDrop() {
+    this.tone(480, 0.10, "triangle", 0, 0.12);
+    this.tone(360, 0.12, "sine", 0.05, 0.10);
+  }
+  playCanGrab() {
+    this.tone(520, 0.08, "triangle", 0, 0.15);
+    this.tone(780, 0.11, "sine", 0.05, 0.14);
+  }
+  playCanDropBelt() {
+    this.tone(330, 0.09, "triangle", 0, 0.14);
+    this.tone(440, 0.12, "sine", 0.05, 0.14);
+  }
+  playBeltRun() {
+    [300, 360, 420, 480, 560].forEach((f, idx) => {
+      this.tone(f, 0.11, "triangle", idx * 0.07, 0.13);
+    });
+  }
+  playWrongPenalty() {
+    this.tone(210, 0.18, "sawtooth", 0, 0.16);
+    this.tone(150, 0.24, "square", 0.1, 0.13);
+  }
+  playSentenceWin() {
+    this.tone(523.25, 0.14, "triangle", 0.00, 0.18);
+    this.tone(659.25, 0.14, "triangle", 0.12, 0.18);
+    this.tone(783.99, 0.24, "triangle", 0.24, 0.20);
+  }
+  playHundredMedley() {
+    if (!this.enabled) return;
+    this.init();
+    const medley = [
+      { f: 523.25, d: 0.16, t: 0.00 },
+      { f: 659.25, d: 0.16, t: 0.16 },
+      { f: 783.99, d: 0.16, t: 0.32 },
+      { f: 1046.50, d: 0.28, t: 0.48 },
+      { f: 880.00, d: 0.16, t: 0.82 },
+      { f: 1046.50, d: 0.16, t: 1.00 },
+      { f: 1174.66, d: 0.16, t: 1.18 },
+      { f: 1046.50, d: 0.32, t: 1.36 },
+      { f: 783.99, d: 0.18, t: 1.75 },
+      { f: 659.25, d: 0.18, t: 1.95 },
+      { f: 783.99, d: 0.18, t: 2.15 },
+      { f: 1046.50, d: 0.36, t: 2.35 },
+      { f: 659.25, d: 0.16, t: 2.80 },
+      { f: 783.99, d: 0.16, t: 2.98 },
+      { f: 880.00, d: 0.16, t: 3.16 },
+      { f: 1046.50, d: 0.45, t: 3.35 },
+      { f: 783.99, d: 0.18, t: 3.90 },
+      { f: 1046.50, d: 0.65, t: 4.12 }
+    ];
+    medley.forEach(n => this.tone(n.f, n.d, "triangle", n.t, 0.22));
+  }
+  playSlowSadTune() {
+    if (!this.enabled) return;
+    this.init();
+    const sadNotes = [
+      { f: 392.00, d: 0.55, t: 0.00 },
+      { f: 369.99, d: 0.55, t: 0.62 },
+      { f: 329.63, d: 0.65, t: 1.24 },
+      { f: 293.66, d: 0.65, t: 1.98 },
+      { f: 261.63, d: 0.90, t: 2.72 }
+    ];
+    sadNotes.forEach(n => this.tone(n.f, n.d, "sine", n.t, 0.16));
+  }
+}
+
+function getVietnameseVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find(v => v.lang && v.lang.toLowerCase().startsWith("vi")) ||
+    voices.find(v => v.name && v.name.toLowerCase().includes("vietnam")) ||
+    null
+  );
+}
+if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+  window.speechSynthesis.onvoiceschanged = () => { getVietnameseVoice(); };
+}
+
+function speakVietnamese(text, onDone, cancelFirst = true) {
+  if (!("speechSynthesis" in window)) {
+    if (typeof onDone === "function") setTimeout(onDone, 900);
+    return;
+  }
+  try {
+    if (cancelFirst) window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "vi-VN";
+    const viVoice = getVietnameseVoice();
+    if (viVoice) utter.voice = viVoice;
+    utter.rate = 0.98;
+    let finished = false;
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof onDone === "function") onDone();
+    };
+    utter.onend = finishOnce;
+    utter.onerror = finishOnce;
+    setTimeout(() => {
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        finishOnce();
+      }
+    }, cancelFirst ? 60 : 0);
+    setTimeout(finishOnce, 4500);
+  } catch (e) {
+    if (typeof onDone === "function") setTimeout(onDone, 900);
+  }
+}
+
+function speakEnglish(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function shuffleCopy(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function tokenizeSentence(enText) {
+  return enText.trim().split(/\s+/).filter(Boolean);
+}
+
+const sfx = new SoundManager();
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let playDeck = [];
+let deckPointer = 0;
+let score = 0;
+let milestone100Triggered = false;
+
+let gamePhase = "idle"; // idle | welcoming | playing | solved | skipped | timeout
+let remainingSeconds = 300;
+let isInfiniteTime = false;
+let countdownInterval = null;
+let fireworksEndTime = 0;
+let nextFireworkBurst = 0;
+
+let currentItem = null;
+let targetWords = [];
+let nextExpectedIdx = 0;
+
+// Game entities: Trucks, Cans, Hook, Conveyor Belt
+let trucks = [];
+let selectedTruckId = null;
+let truckSpeedMultiplier = 1.0;
+
+function getTruckSpeedMultiplier() {
+  const el = document.getElementById("speedSelect");
+  const val = el ? parseFloat(el.value) : 1.0;
+  return Number.isFinite(val) && val > 0 ? val : 1.0;
+}
+
+const hook = {
+  x: 240,
+  targetX: 240,
+  y: 54,
+  baseY: 54,
+  state: "idle", // idle | dropping | lifting | movingToBelt | releasing
+  heldCan: null,
+  dropTargetY: 200,
+  beltTargetX: 200,
+  beltTargetY: 300
+};
+
+const belt = {
+  x: 20,
+  y: 300,
+  w: 400,
+  h: 68,
+  running: false,
+  rollerOffset: 0,
+  cans: []
+};
+
+let particles = [];
+let holdMoveDir = 0;
+let keysDown = {};
+
+const CAN_PALETTE = [
+  { body: "#ef4444", top: "#fca5a5", rim: "#991b1b" },
+  { body: "#f97316", top: "#fdba74", rim: "#9a3412" },
+  { body: "#eab308", top: "#fef08a", rim: "#854d0e" },
+  { body: "#10b981", top: "#6ee7b7", rim: "#065f46" },
+  { body: "#06b6d4", top: "#67e8f9", rim: "#155e75" },
+  { body: "#3b82f6", top: "#93c5fd", rim: "#1e40af" },
+  { body: "#8b5cf6", top: "#c4b5fd", rim: "#5b21b6" },
+  { body: "#ec4899", top: "#f9a8d4", rim: "#9d174d" }
+];
+
+const TRUCK_COLORS = [
+  { cab: "#0284c7", bed: "#1e293b", stripe: "#38bdf8" },
+  { cab: "#d97706", bed: "#292524", stripe: "#fbbf24" },
+  { cab: "#16a34a", bed: "#1e293b", stripe: "#4ade80" }
+];
+
+function formatTime(sec) {
+  if (isInfiniteTime) return "Thời gian: Vô hạn";
+  const clamped = Math.max(0, sec);
+  const m = Math.floor(clamped / 60);
+  const s = clamped % 60;
+  return `Thời gian: ${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+function updateTimerUI() {
+  const el = document.getElementById("timerBadge");
+  el.textContent = formatTime(remainingSeconds);
+  el.classList.toggle("urgent", !isInfiniteTime && remainingSeconds <= 30 && remainingSeconds > 0);
+}
+
+function applySelectedTimeLimit() {
+  const val = document.getElementById("timeSelect").value;
+  if (val === "infinite") {
+    isInfiniteTime = true;
+    remainingSeconds = 0;
+  } else {
+    isInfiniteTime = false;
+    remainingSeconds = parseInt(val, 10) || 300;
+  }
+  updateTimerUI();
+}
+
+function stopCountdown() {
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+}
+
+function startCountdown() {
+  stopCountdown();
+  if (isInfiniteTime) {
+    updateTimerUI();
+    return;
+  }
+  updateTimerUI();
+  countdownInterval = setInterval(() => {
+    if (gamePhase !== "playing" && gamePhase !== "solved" && gamePhase !== "skipped") return;
+    remainingSeconds -= 1;
+    updateTimerUI();
+    if (remainingSeconds <= 0) {
+      remainingSeconds = 0;
+      updateTimerUI();
+      triggerTimeoutEncourage();
+    }
+  }, 1000);
+}
+
+function rebuildDeck(resetPointer = true) {
+  const filterVal = document.getElementById("levelFilter").value;
+  const pool = filterVal === "all"
+    ? SENTENCE_BANK.slice()
+    : SENTENCE_BANK.filter(item => item.level === filterVal);
+  playDeck = shuffleCopy(pool);
+  if (resetPointer) deckPointer = 0;
+}
+
+function getLayoutMetrics() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const railY = 30;
+  const roadY = Math.round(h * 0.56);
+  const beltH = Math.max(60, Math.min(76, Math.round(h * 0.17)));
+  const beltY = h - beltH - 14;
+  return { w, h, railY, roadY, beltY, beltH };
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById("stageWrap");
+  const rect = wrap.getBoundingClientRect();
+  const w = Math.max(300, Math.floor(rect.width));
+  const h = Math.max(220, Math.floor(rect.height));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    const m = getLayoutMetrics();
+    hook.baseY = m.railY + 18;
+    if (hook.state === "idle") hook.y = hook.baseY;
+    hook.x = Math.min(Math.max(42, hook.x), w - 42);
+    hook.targetX = Math.min(Math.max(42, hook.targetX), w - 42);
+    belt.x = 18;
+    belt.w = w - 36;
+    belt.y = m.beltY;
+    belt.h = m.beltH;
+    trucks.forEach(tr => {
+      tr.y = m.roadY;
+    });
+  }
+}
+
+function getBeltSlotX(slotIdx, totalSlots) {
+  const pad = 26;
+  const usableW = Math.max(120, belt.w - pad * 2);
+  const maxStep = Math.min(82, usableW / Math.max(1, totalSlots));
+  const totalSpan = maxStep * totalSlots;
+  const startX = belt.x + (belt.w - totalSpan) / 2 + maxStep / 2;
+  return startX + slotIdx * maxStep;
+}
+
+function updateBeltButtonState() {
+  const btn = document.getElementById("btnRunBelt");
+  const isReady = (nextExpectedIdx >= targetWords.length && targetWords.length > 0 && !belt.running);
+  btn.classList.toggle("ready", isReady);
+  if (isReady) {
+    btn.textContent = "⚙️ NHẤN ĐỂ DÂY CHUYỀN CHẠY!";
+  } else if (belt.running) {
+    btn.textContent = "⚙️ ĐANG CHẠY...";
+  } else {
+    btn.textContent = `⚙️ DÂY CHUYỀN (${belt.cans.length}/${targetWords.length})`;
+  }
+}
+
+function loadSentenceAt(ptr) {
+  document.getElementById("celebrationBanner").classList.remove("show");
+  document.getElementById("skipAnswerBanner").classList.remove("show");
+  document.getElementById("skipAnswerBanner").classList.remove("show");
+  document.getElementById("timeoutBanner").classList.remove("show");
+  if (!playDeck.length) rebuildDeck(true);
+
+  deckPointer = ((ptr % playDeck.length) + playDeck.length) % playDeck.length;
+  currentItem = playDeck[deckPointer];
+  targetWords = tokenizeSentence(currentItem.en);
+  nextExpectedIdx = 0;
+
+  if (gamePhase === "solved" || gamePhase === "skipped") {
+    gamePhase = "playing";
+  }
+
+  const m = getLayoutMetrics();
+  hook.baseY = m.railY + 18;
+  hook.y = hook.baseY;
+  hook.state = "idle";
+  hook.heldCan = null;
+
+  belt.x = 18;
+  belt.w = m.w - 36;
+  belt.y = m.beltY;
+  belt.h = m.beltH;
+  belt.running = false;
+  belt.rollerOffset = 0;
+  belt.cans = [];
+
+  // Build cans for each word in targetWords, shuffled across 2 or 3 trucks
+  const allCans = shuffleCopy(targetWords.map((word, orderIdx) => ({
+    word,
+    orderIdx,
+    color: CAN_PALETTE[orderIdx % CAN_PALETTE.length],
+    onTruck: true,
+    w: Math.max(46, Math.min(68, 28 + word.length * 5.2)),
+    h: 44
+  })));
+
+  const numTrucks = targetWords.length <= 4 ? 2 : 3;
+  const buckets = Array.from({ length: numTrucks }, () => []);
+  allCans.forEach((can, i) => {
+    buckets[i % numTrucks].push(can);
+  });
+
+  trucks = [];
+  let cursorX = Math.max(90, m.w * 0.18);
+  buckets.forEach((cansGroup, tIdx) => {
+    if (!cansGroup.length) return;
+    const canGap = 6;
+    const totalCansW = cansGroup.reduce((acc, c) => acc + c.w, 0) + canGap * (cansGroup.length - 1);
+    const bedW = Math.max(116, totalCansW + 24);
+    const cabW = 46;
+    const tr = {
+      id: tIdx + 1,
+      name: `XE ${tIdx + 1}`,
+      x: cursorX,
+      y: m.roadY,
+      cabW,
+      bedW,
+      totalW: cabW + bedW,
+      speed: 22 + (tIdx % 2) * 5, // slowly moves left
+      palette: TRUCK_COLORS[tIdx % TRUCK_COLORS.length],
+      cans: cansGroup
+    };
+    trucks.push(tr);
+    cursorX += tr.totalW + Math.max(44, m.w * 0.14);
+  });
+
+  selectedTruckId = trucks.length ? trucks[0].id : null;
+  if (trucks.length) {
+    const firstTruck = trucks[0];
+    hook.x = Math.min(Math.max(42, firstTruck.x + firstTruck.cabW + firstTruck.bedW * 0.5), m.w - 42);
+    hook.targetX = hook.x;
+  }
+
+  document.getElementById("viMeaning").textContent = `Nghĩa: ${currentItem.vi}`;
+  document.getElementById("levelCounter").textContent = `Câu ${deckPointer + 1} / ${playDeck.length}`;
+  updateBeltButtonState();
+}
+
+function spawnExplosion(x, y, color, count = 24) {
+  const choices = [color || "#38bdf8", "#fde047", "#ffffff", "#34d399"];
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const speed = 1.8 + Math.random() * 4.5;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      life: 1.0,
+      decay: 0.02 + Math.random() * 0.018,
+      size: 4 + Math.random() * 4.5,
+      color: choices[i % choices.length]
+    });
+  }
+}
+
+function launchFireworksFor5Seconds() {
+  fireworksEndTime = performance.now() + 5000;
+  nextFireworkBurst = performance.now();
+}
+
+function showMilestone100Congratulation() {
+  const quote = MILESTONE_100_MESSAGES[Math.floor(Math.random() * MILESTONE_100_MESSAGES.length)];
+  document.getElementById("milestone100Quote").textContent = quote;
+  document.getElementById("milestone100Banner").classList.add("show");
+  launchFireworksFor5Seconds();
+  sfx.playHundredMedley();
+  speakVietnamese(quote, null, true);
+  showToast("Chúc mừng mốc 100 điểm!");
+}
+
+function updateScore(delta) {
+  score += delta;
+  document.getElementById("scoreBadge").textContent = `Điểm: ${score}`;
+  if (!milestone100Triggered && score >= 100) {
+    milestone100Triggered = true;
+    showMilestone100Congratulation();
+  }
+}
+
+function triggerSkipWithPenalty() {
+  if (!currentItem) return;
+  if (gamePhase === "idle" || gamePhase === "welcoming") {
+    showToast("Hãy nhấn BẮT ĐẦU CHƠI trước nhé!");
+    return;
+  }
+  if (gamePhase === "timeout") {
+    showToast("Đã hết thời gian, hãy bấm Chơi lại ngay!");
+    return;
+  }
+  gamePhase = "skipped";
+  belt.running = false;
+  hook.state = "idle";
+  hook.heldCan = null;
+  updateBeltButtonState();
+  updateScore(-10);
+  sfx.playWrongPenalty();
+
+  const orderedText = targetWords.join("  ➔  ");
+  document.getElementById("skipAnsEn").textContent = currentItem.en;
+  document.getElementById("skipAnsVi").textContent = `Nghĩa: ${currentItem.vi}`;
+  document.getElementById("skipAnsOrder").innerHTML =
+    `Thứ tự lon đúng: <b>${orderedText}</b>`;
+  document.getElementById("celebrationBanner").classList.remove("show");
+  document.getElementById("skipAnswerBanner").classList.add("show");
+  speakEnglish(currentItem.en);
+  showToast("Đã bỏ qua câu (-10 điểm). Xem đáp án đúng!");
+}
+
+function triggerSentenceWin() {
+  if (gamePhase !== "playing") return;
+  gamePhase = "solved";
+  updateScore(10);
+
+  const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899"];
+  for (let k = 0; k < 4; k++) {
+    const fx = canvas.width * (0.2 + k * 0.2);
+    const fy = canvas.height * (0.24 + (k % 2) * 0.12);
+    spawnExplosion(fx, fy, colors[k % colors.length], 22);
+  }
+
+  sfx.playSentenceWin();
+  speakEnglish(currentItem.en);
+
+  const note = WIN_NOTES[deckPointer % WIN_NOTES.length];
+  document.getElementById("celebHeading").textContent = "XUẤT SẮC! HOÀN THÀNH CÂU (+10 ĐIỂM)";
+  document.getElementById("celebEn").textContent = currentItem.en;
+  document.getElementById("celebVi").textContent = currentItem.vi;
+  document.getElementById("celebNote").textContent = note;
+  document.getElementById("celebrationBanner").classList.add("show");
+}
+
+function triggerTimeoutEncourage() {
+  stopCountdown();
+  sfx.stopBgm();
+  gamePhase = "timeout";
+  document.getElementById("celebrationBanner").classList.remove("show");
+  document.getElementById("skipAnswerBanner").classList.remove("show");
+
+  const msg = ENCOURAGE_MESSAGES[Math.floor(Math.random() * ENCOURAGE_MESSAGES.length)];
+  document.getElementById("timeoutMessage").textContent = msg;
+  document.getElementById("timeoutBanner").classList.add("show");
+
+  sfx.playSlowSadTune();
+  speakVietnamese(msg);
+}
+
+function selectTruck(tr) {
+  selectedTruckId = tr.id;
+  // Aim hook over the center of the selected truck's cargo bed
+  const bedCenter = tr.x + tr.cabW + tr.bedW * 0.5;
+  hook.targetX = Math.min(Math.max(42, bedCenter), canvas.width - 42);
+  showToast(`Đã chọn ${tr.name} — điều khiển lưỡi câu để gắp lon!`);
+}
+
+function triggerHookDrop() {
+  if (gamePhase !== "playing") {
+    if (gamePhase === "idle") showToast("Hãy nhấn BẮT ĐẦU CHƠI trước nhé!");
+    return;
+  }
+  if (hook.state !== "idle") return;
+  if (nextExpectedIdx >= targetWords.length) {
+    showToast("Đã đủ từ trên dây chuyền! Hãy nhấn vào dây chuyền để chạy đi!");
+    return;
+  }
+  sfx.init();
+  sfx.playHookDrop();
+  hook.state = "dropping";
+  const m = getLayoutMetrics();
+  hook.dropTargetY = m.roadY - 24;
+}
+
+function triggerBeltRun() {
+  if (gamePhase !== "playing") return;
+  if (nextExpectedIdx < targetWords.length) {
+    const remain = targetWords.length - nextExpectedIdx;
+    showToast(`Chưa đủ câu! Còn thiếu ${remain} lon từ nữa.`);
+    return;
+  }
+  if (belt.running) return;
+  sfx.init();
+  sfx.playBeltRun();
+  belt.running = true;
+  updateBeltButtonState();
+  showToast("Dây chuyền đang chạy đưa câu hoàn chỉnh đi!");
+}
+
+function undoLastCan() {
+  if (gamePhase !== "playing" || hook.state !== "idle" || belt.running) {
+    showToast("Không thể hoàn tác lúc này");
+    return;
+  }
+  if (belt.cans.length === 0 || nextExpectedIdx <= 0) {
+    showToast("Chưa có lon nào trên dây chuyền để hoàn tác");
+    return;
+  }
+  const lastCan = belt.cans.pop();
+  nextExpectedIdx -= 1;
+  lastCan.onTruck = true;
+  // Return can to selected truck or first available truck
+  const targetTruck = trucks.find(t => t.id === selectedTruckId) || trucks[0];
+  if (targetTruck) {
+    targetTruck.cans.push(lastCan);
+    const canGap = 6;
+    const totalCansW = targetTruck.cans.reduce((acc, c) => acc + c.w, 0) + canGap * (targetTruck.cans.length - 1);
+    targetTruck.bedW = Math.max(116, totalCansW + 24);
+    targetTruck.totalW = targetTruck.cabW + targetTruck.bedW;
+  }
+  updateBeltButtonState();
+  showToast(`Đã trả lon "${lastCan.word}" về xe tải`);
+}
+
+function beginStartFlow() {
+  sfx.init();
+  sfx.stopBgm();
+  stopCountdown();
+  document.getElementById("timeoutBanner").classList.remove("show");
+  document.getElementById("celebrationBanner").classList.remove("show");
+
+  applySelectedTimeLimit();
+  gamePhase = "welcoming";
+  const statusEl = document.getElementById("welcomeStatus");
+  statusEl.textContent = "Đang phát lời chào mừng và nhạc nền...";
+
+  const welcomeText = "Chào mừng bạn đến với trò chơi câu lon xếp câu tiếng Anh! Hãy chọn xe tải, điều khiển lưỡi câu gắp từng lon xếp lên dây chuyền và nhấn cho dây chuyền chạy nhé!";
+  let started = false;
+  const enterPlay = () => {
+    if (started) return;
+    started = true;
+    document.getElementById("startOverlay").classList.add("hidden");
+    gamePhase = "playing";
+    sfx.startBgm();
+    startCountdown();
+    showToast("Bắt đầu chơi!");
+  };
+
+  speakVietnamese(welcomeText, () => {
+    setTimeout(enterPlay, 350);
+  });
+  setTimeout(enterPlay, 4200);
+}
+
+// Pointer interaction on canvas
+let pointerStart = null;
+canvas.addEventListener("pointerdown", (e) => {
+  if (gamePhase !== "playing") return;
+  sfx.init();
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  pointerStart = { x: px, y: py, time: performance.now() };
+
+  // Check if user clicked on the conveyor belt
+  if (px >= belt.x && px <= belt.x + belt.w && py >= belt.y - 16 && py <= belt.y + belt.h + 10) {
+    triggerBeltRun();
+    pointerStart = null;
+    return;
+  }
+
+  // Check if user clicked on a truck
+  for (const tr of trucks) {
+    if (px >= tr.x - 8 && px <= tr.x + tr.totalW + 8 && py >= tr.y - 66 && py <= tr.y + 34) {
+      selectTruck(tr);
+      // If hook is idle and user tapped directly on a specific can on that truck, align hook to that can
+      for (const c of tr.cans) {
+        if (!c.onTruck) continue;
+        if (px >= c.x - c.w / 2 - 6 && px <= c.x + c.w / 2 + 6) {
+          hook.targetX = Math.min(Math.max(42, c.x), canvas.width - 42);
+          break;
+        }
+      }
+      return;
+    }
+  }
+
+  // Otherwise move hook horizontally in sky zone
+  if (hook.state === "idle") {
+    hook.targetX = Math.min(Math.max(42, px), canvas.width - 42);
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (gamePhase !== "playing" || !pointerStart) return;
+  if (hook.state !== "idle") return;
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  hook.targetX = Math.min(Math.max(42, px), canvas.width - 42);
+});
+
+canvas.addEventListener("pointerup", (e) => {
+  if (gamePhase !== "playing" || !pointerStart) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  const dist = Math.hypot(px - pointerStart.x, py - pointerStart.y);
+  pointerStart = null;
+
+  // Quick tap in upper area or on truck drops hook
+  if (dist < 14 && py < belt.y - 20 && hook.state === "idle") {
+    hook.targetX = Math.min(Math.max(42, px), canvas.width - 42);
+    triggerHookDrop();
+  }
+});
+
+// Keyboard controls for desktop
+window.addEventListener("keydown", (e) => {
+  keysDown[e.key] = true;
+  if (gamePhase !== "playing") return;
+  if (e.key === " " || e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+    e.preventDefault();
+    triggerHookDrop();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    triggerBeltRun();
+  }
+});
+window.addEventListener("keyup", (e) => {
+  keysDown[e.key] = false;
+});
+
+// Mobile / Bottom control bar buttons
+function bindHoldMove(btnId, dir) {
+  const btn = document.getElementById(btnId);
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    holdMoveDir = dir;
+  });
+  const stopHold = () => {
+    if (holdMoveDir === dir) holdMoveDir = 0;
+  };
+  btn.addEventListener("pointerup", stopHold);
+  btn.addEventListener("pointerleave", stopHold);
+  btn.addEventListener("pointercancel", stopHold);
+}
+bindHoldMove("btnHookLeft", -1);
+bindHoldMove("btnHookRight", 1);
+
+document.getElementById("btnDropHook").addEventListener("click", triggerHookDrop);
+document.getElementById("btnRunBelt").addEventListener("click", triggerBeltRun);
+
+function drawRoundRect(ctx2d, x, y, w, h, r) {
+  ctx2d.beginPath();
+  ctx2d.moveTo(x + r, y);
+  ctx2d.arcTo(x + w, y, x + w, y + h, r);
+  ctx2d.arcTo(x + w, y + h, x, y + h, r);
+  ctx2d.arcTo(x, y + h, x, y, r);
+  ctx2d.arcTo(x, y, x + w, y, r);
+  ctx2d.closePath();
+}
+
+function drawCan(can, cx, cy) {
+  ctx.save();
+  const w = can.w;
+  const h = can.h;
+  const x = cx - w / 2;
+  const y = cy - h;
+
+  // Can body gradient
+  const grad = ctx.createLinearGradient(x, y, x + w, y);
+  grad.addColorStop(0, can.color.rim);
+  grad.addColorStop(0.28, can.color.body);
+  grad.addColorStop(0.55, can.color.top);
+  grad.addColorStop(0.85, can.color.body);
+  grad.addColorStop(1, can.color.rim);
+
+  ctx.fillStyle = grad;
+  drawRoundRect(ctx, x, y, w, h, 7);
+  ctx.fill();
+
+  // Top & bottom metallic rims
+  ctx.fillStyle = "#e2e8f0";
+  drawRoundRect(ctx, x - 1, y - 2, w + 2, 5, 2.5);
+  ctx.fill();
+  drawRoundRect(ctx, x - 1, y + h - 3, w + 2, 5, 2.5);
+  ctx.fill();
+
+  // Pull tab ring on top for hook visual
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, y - 5, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Dark label band with English word
+  const bandH = 22;
+  const bandY = y + (h - bandH) / 2;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+  ctx.fillRect(x + 2, bandY, w - 4, bandH);
+
+  let fontSize = canvas.width < 600 ? 12 : 13.5;
+  if (can.word.length >= 8) fontSize -= 1.5;
+  ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(can.word, cx, bandY + bandH / 2 + 0.5);
+
+  ctx.restore();
+}
+
+function drawTruck(tr, isSelected) {
+  ctx.save();
+  const roadY = tr.y;
+  const cabX = tr.x;
+  const cabY = roadY - 54;
+  const bedX = tr.x + tr.cabW;
+  const bedY = roadY - 22;
+
+  // Selection halo & badge
+  if (isSelected) {
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    drawRoundRect(ctx, tr.x - 8, roadY - 76, tr.totalW + 16, 94, 14);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Truck cargo bed (flatbed + side rail)
+  ctx.fillStyle = tr.palette.bed;
+  drawRoundRect(ctx, bedX, bedY, tr.bedW, 14, 4);
+  ctx.fill();
+  ctx.fillStyle = tr.palette.stripe;
+  ctx.fillRect(bedX + 2, bedY + 3, tr.bedW - 4, 4);
+
+  // Back guard of flatbed
+  ctx.fillStyle = "#334155";
+  drawRoundRect(ctx, bedX + tr.bedW - 7, bedY - 26, 7, 30, 3);
+  ctx.fill();
+
+  // Truck cab (facing left)
+  ctx.fillStyle = tr.palette.cab;
+  ctx.beginPath();
+  ctx.moveTo(cabX + 12, cabY);
+  ctx.lineTo(cabX + tr.cabW, cabY);
+  ctx.lineTo(cabX + tr.cabW, roadY - 8);
+  ctx.lineTo(cabX, roadY - 8);
+  ctx.lineTo(cabX, cabY + 18);
+  ctx.closePath();
+  ctx.fill();
+
+  // Windshield
+  ctx.fillStyle = "#bae6fd";
+  ctx.beginPath();
+  ctx.moveTo(cabX + 14, cabY + 6);
+  ctx.lineTo(cabX + 30, cabY + 6);
+  ctx.lineTo(cabX + 30, cabY + 22);
+  ctx.lineTo(cabX + 5, cabY + 22);
+  ctx.closePath();
+  ctx.fill();
+
+  // Headlight beam (pointing left)
+  ctx.fillStyle = "#fef08a";
+  ctx.fillRect(cabX - 2, roadY - 20, 4, 7);
+
+  // Truck label tag
+  ctx.fillStyle = isSelected ? "#facc15" : "rgba(255,255,255,0.85)";
+  drawRoundRect(ctx, cabX + 6, roadY - 30, 34, 15, 4);
+  ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(tr.name, cabX + 23, roadY - 22);
+
+  // Wheels
+  const wheelXs = [cabX + 18, bedX + 24, bedX + tr.bedW - 22];
+  wheelXs.forEach(wx => {
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(wx, roadY - 4, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.arc(wx, roadY - 4, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Draw cans standing on the cargo bed
+  const activeCans = tr.cans.filter(c => c.onTruck);
+  const canGap = 6;
+  const totalW = activeCans.reduce((acc, c) => acc + c.w, 0) + Math.max(0, activeCans.length - 1) * canGap;
+  let cx = bedX + (tr.bedW - totalW) / 2;
+  activeCans.forEach(can => {
+    const center = cx + can.w / 2;
+    can.x = center;
+    can.y = bedY;
+    drawCan(can, center, bedY);
+    cx += can.w + canGap;
+  });
+
+  ctx.restore();
+}
+
+function drawHook(m) {
+  ctx.save();
+  // Overhead crane rail
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(14, m.railY - 5, m.w - 28, 10);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(14, m.railY - 2, m.w - 28, 3);
+
+  // Trolley carriage
+  ctx.fillStyle = "#f59e0b";
+  drawRoundRect(ctx, hook.x - 20, m.railY - 11, 40, 22, 6);
+  ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.arc(hook.x - 11, m.railY, 4, 0, Math.PI * 2);
+  ctx.arc(hook.x + 11, m.railY, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Steel cable from trolley down to hook
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(hook.x, m.railY + 11);
+  ctx.lineTo(hook.x, hook.y);
+  ctx.stroke();
+
+  // Curved steel hook
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(hook.x, hook.y);
+  ctx.lineTo(hook.x, hook.y + 8);
+  ctx.arc(hook.x - 4, hook.y + 13, 8, -Math.PI * 0.2, Math.PI * 1.15, false);
+  ctx.stroke();
+
+  // Held can attached to hook
+  if (hook.heldCan) {
+    drawCan(hook.heldCan, hook.x, hook.y + 18 + hook.heldCan.h);
+  }
+
+  ctx.restore();
+}
+
+function drawConveyorBelt() {
+  ctx.save();
+  const isComplete = (nextExpectedIdx >= targetWords.length && targetWords.length > 0);
+
+  // Belt frame
+  ctx.fillStyle = isComplete ? "#14532d" : "#1e293b";
+  drawRoundRect(ctx, belt.x, belt.y, belt.w, belt.h, 18);
+  ctx.fill();
+
+  ctx.strokeStyle = isComplete ? "#4ade80" : "#64748b";
+  ctx.lineWidth = isComplete ? 3 : 2;
+  drawRoundRect(ctx, belt.x, belt.y, belt.w, belt.h, 18);
+  ctx.stroke();
+
+  // Top rubber belt surface
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(belt.x + 16, belt.y + 6, belt.w - 32, 10);
+
+  // Moving chevrons / tread marks along top belt
+  ctx.fillStyle = isComplete ? "#22c55e" : "#38bdf8";
+  const step = 28;
+  const startX = belt.x + 20 + (belt.rollerOffset % step);
+  for (let tx = startX; tx < belt.x + belt.w - 24; tx += step) {
+    ctx.fillRect(tx, belt.y + 8, 12, 5);
+  }
+
+  // Rollers inside conveyor belt
+  const numRollers = Math.max(5, Math.floor((belt.w - 40) / 56));
+  for (let i = 0; i <= numRollers; i++) {
+    const rx = belt.x + 24 + (i * (belt.w - 48)) / numRollers;
+    const ry = belt.y + belt.h * 0.56;
+    ctx.fillStyle = "#475569";
+    ctx.beginPath();
+    ctx.arc(rx, ry, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating spoke
+    const ang = (belt.rollerOffset * 0.08) + i;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rx - Math.cos(ang) * 9, ry - Math.sin(ang) * 9);
+    ctx.lineTo(rx + Math.cos(ang) * 9, ry + Math.sin(ang) * 9);
+    ctx.stroke();
+  }
+
+  // Status label inside belt
+  ctx.fillStyle = isComplete ? "#bbf7d0" : "#cbd5e1";
+  ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = isComplete
+    ? "ĐÃ ĐỦ CÂU! NHẤN VÀO DÂY CHUYỀN ĐỂ CHẠY ĐI ➔"
+    : `DÂY CHUYỀN XẾP CÂU (${belt.cans.length} / ${targetWords.length} từ) — Đang đứng yên`;
+  ctx.fillText(label, belt.x + belt.w / 2, belt.y + belt.h - 11);
+
+  // Draw cans placed on top of the belt
+  belt.cans.forEach((item) => {
+    drawCan(item.can, item.x, belt.y + 6);
+  });
+
+  ctx.restore();
+}
+
+let lastFrameTime = performance.now();
+
+function loop(nowMs = 0) {
+  const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
+  lastFrameTime = nowMs;
+
+  const m = getLayoutMetrics();
+
+  // 1. Background sky + distant hills + road
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, m.roadY);
+  skyGrad.addColorStop(0, "#0c4a6e");
+  skyGrad.addColorStop(1, "#38bdf8");
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, m.w, m.roadY);
+
+  // Soft clouds
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  [0.18, 0.52, 0.84].forEach((frac, idx) => {
+    const cx = ((frac * m.w - nowMs * 0.008 * (idx + 1)) % (m.w + 160) + (m.w + 160)) % (m.w + 160) - 80;
+    const cy = 62 + idx * 18;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.arc(cx + 22, cy - 5, 26, 0, Math.PI * 2);
+    ctx.arc(cx + 46, cy, 20, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Road and lower warehouse floor
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(0, m.roadY - 8, m.w, 26);
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([16, 14]);
+  ctx.beginPath();
+  ctx.moveTo(0, m.roadY + 6);
+  ctx.lineTo(m.w, m.roadY + 6);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(0, m.roadY + 18, m.w, m.h - (m.roadY + 18));
+
+  // Fireworks during 100-point celebration
+  if (nowMs < fireworksEndTime && nowMs >= nextFireworkBurst) {
+    const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899"];
+    const fx = m.w * (0.15 + Math.random() * 0.7);
+    const fy = m.h * (0.16 + Math.random() * 0.30);
+    spawnExplosion(fx, fy, colors[Math.floor(Math.random() * colors.length)], 24);
+    nextFireworkBurst = nowMs + 340;
+  }
+
+  // 2. Update trucks slowly moving left (with wrap-around loop)
+  if (gamePhase === "playing" && !belt.running) {
+    let rightmostEdge = 0;
+    trucks.forEach(tr => {
+      if (tr.x + tr.totalW > rightmostEdge) rightmostEdge = tr.x + tr.totalW;
+    });
+    const speedMult = truckSpeedMultiplier || getTruckSpeedMultiplier();
+    trucks.forEach(tr => {
+      tr.x -= tr.speed * speedMult * dt;
+      if (tr.x + tr.totalW < -20) {
+        tr.x = Math.max(m.w + 30, rightmostEdge + 60);
+        rightmostEdge = tr.x + tr.totalW;
+      }
+    });
+  }
+
+  // 3. Update hook movement & state machine
+  if (gamePhase === "playing") {
+    const moveInput = (keysDown["ArrowLeft"] || keysDown["a"] || keysDown["A"] ? -1 : 0)
+                    + (keysDown["ArrowRight"] || keysDown["d"] || keysDown["D"] ? 1 : 0)
+                    + holdMoveDir;
+
+    if (hook.state === "idle") {
+      if (moveInput !== 0) {
+        hook.targetX = Math.min(Math.max(42, hook.targetX + moveInput * 320 * dt), m.w - 42);
+      }
+      hook.x += (hook.targetX - hook.x) * Math.min(1, 14 * dt);
+    } else if (hook.state === "dropping") {
+      hook.y += 460 * dt;
+      const hookTipY = hook.y + 18;
+      // Check collision with cans on trucks (prioritize selected truck if overlapping)
+      let grabbed = null;
+      const orderedTrucks = trucks.slice().sort((a, b) => (b.id === selectedTruckId ? 1 : 0) - (a.id === selectedTruckId ? 1 : 0));
+      for (const tr of orderedTrucks) {
+        for (let i = 0; i < tr.cans.length; i++) {
+          const c = tr.cans[i];
+          if (!c.onTruck) continue;
+          const withinX = Math.abs(hook.x - c.x) <= c.w * 0.56;
+          const withinY = hookTipY >= c.y - c.h - 4 && hookTipY <= c.y + 10;
+          if (withinX && withinY) {
+            grabbed = { tr, idx: i, can: c };
+            break;
+          }
+        }
+        if (grabbed) break;
+      }
+
+      if (grabbed) {
+        const { tr, idx, can } = grabbed;
+        if (can.orderIdx === nextExpectedIdx) {
+          // Correct word! Pick up can
+          can.onTruck = false;
+          tr.cans.splice(idx, 1);
+          hook.heldCan = can;
+          hook.state = "lifting";
+          sfx.playCanGrab();
+          showToast(`Đã móc trúng lon "${can.word}"!`);
+        } else {
+          // Wrong word order -> -10 points and retract hook
+          sfx.playWrongPenalty();
+          updateScore(-10);
+          const expectedWord = targetWords[nextExpectedIdx] || "";
+          showToast(`Sai thứ tự (-10 điểm)! Cần móc lon: "${expectedWord}"`);
+          hook.state = "lifting";
+        }
+      } else if (hook.y >= hook.dropTargetY) {
+        hook.state = "lifting";
+      }
+    } else if (hook.state === "lifting") {
+      hook.y -= 440 * dt;
+      if (hook.y <= hook.baseY) {
+        hook.y = hook.baseY;
+        if (hook.heldCan) {
+          const slotIdx = belt.cans.length;
+          hook.beltTargetX = getBeltSlotX(slotIdx, targetWords.length);
+          hook.beltTargetY = belt.y - hook.heldCan.h - 14;
+          hook.state = "movingToBelt";
+        } else {
+          hook.state = "idle";
+        }
+      }
+    } else if (hook.state === "movingToBelt") {
+      const dx = hook.beltTargetX - hook.x;
+      if (Math.abs(dx) > 4) {
+        hook.x += Math.sign(dx) * Math.min(Math.abs(dx), 480 * dt);
+        hook.targetX = hook.x;
+      } else {
+        hook.x = hook.beltTargetX;
+        hook.targetX = hook.x;
+        hook.state = "releasing";
+      }
+    } else if (hook.state === "releasing") {
+      hook.y += 420 * dt;
+      if (hook.y >= hook.beltTargetY) {
+        // Place can onto stationary conveyor belt
+        belt.cans.push({
+          can: hook.heldCan,
+          x: hook.beltTargetX
+        });
+        hook.heldCan = null;
+        nextExpectedIdx += 1;
+        sfx.playCanDropBelt();
+        updateBeltButtonState();
+        hook.state = "lifting";
+
+        if (nextExpectedIdx >= targetWords.length) {
+          showToast("Đã xếp đủ câu! Hãy nhấn vào DÂY CHUYỀN bên dưới để chạy đi!");
+        }
+      }
+    }
+  }
+
+  // 4. Update conveyor belt when running
+  if (belt.running) {
+    belt.rollerOffset += 260 * dt;
+    belt.cans.forEach(item => {
+      item.x += 260 * dt;
+    });
+    if (belt.cans.length > 0 && belt.cans[0].x > belt.x + belt.w + 40) {
+      belt.running = false;
+      updateBeltButtonState();
+      triggerSentenceWin();
+    }
+  }
+
+  // 5. Render trucks, conveyor belt, and hook
+  trucks.forEach(tr => drawTruck(tr, tr.id === selectedTruckId));
+  drawConveyorBelt();
+  drawHook(m);
+
+  // 6. Render particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08;
+    p.life -= p.decay;
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+// Top bar & modal event listeners
+document.getElementById("btnStartGame").addEventListener("click", beginStartFlow);
+document.getElementById("btnTopStart").addEventListener("click", () => {
+  document.getElementById("startOverlay").classList.remove("hidden");
+  beginStartFlow();
+});
+
+document.getElementById("timeSelect").addEventListener("change", () => {
+  applySelectedTimeLimit();
+  if (gamePhase === "playing" || gamePhase === "solved") startCountdown();
+  showToast("Đã cập nhật mốc thời gian");
+});
+
+document.getElementById("levelFilter").addEventListener("change", () => {
+  rebuildDeck(true);
+  loadSentenceAt(0);
+  showToast("Đã đổi bộ câu theo cấp độ");
+});
+
+document.getElementById("btnShuffle").addEventListener("click", () => {
+  sfx.init();
+  rebuildDeck(true);
+  loadSentenceAt(0);
+  showToast("Đã xáo trộn ngẫu nhiên danh sách câu!");
+});
+
+document.getElementById("btnSpeakSentence").addEventListener("click", () => {
+  sfx.init();
+  if (currentItem) speakEnglish(currentItem.en);
+});
+
+document.getElementById("btnUndo").addEventListener("click", () => {
+  sfx.init();
+  undoLastCan();
+});
+
+document.getElementById("btnSkip").addEventListener("click", () => {
+  sfx.init();
+  loadSentenceAt(deckPointer + 1);
+});
+
+document.getElementById("btnSkipPenalty").addEventListener("click", () => {
+  sfx.init();
+  triggerSkipWithPenalty();
+});
+
+document.getElementById("btnSpeakSkipAns").addEventListener("click", () => {
+  sfx.init();
+  if (currentItem) speakEnglish(currentItem.en);
+});
+
+document.getElementById("btnNextAfterSkip").addEventListener("click", () => {
+  loadSentenceAt(deckPointer + 1);
+});
+
+document.getElementById("btnReplayFanfare").addEventListener("click", () => {
+  sfx.playHundredMedley();
+  if (currentItem) speakEnglish(currentItem.en);
+});
+
+document.getElementById("btnNextSentence").addEventListener("click", () => {
+  loadSentenceAt(deckPointer + 1);
+});
+
+document.getElementById("btnReplaySad").addEventListener("click", () => {
+  const msg = document.getElementById("timeoutMessage").textContent;
+  sfx.playSlowSadTune();
+  speakVietnamese(msg);
+});
+
+document.getElementById("btnRetryTime").addEventListener("click", () => {
+  score = 0;
+  milestone100Triggered = false;
+  document.getElementById("scoreBadge").textContent = "Điểm: 0";
+  rebuildDeck(true);
+  loadSentenceAt(0);
+  beginStartFlow();
+});
+
+document.getElementById("btnReplay100").addEventListener("click", () => {
+  const quote = document.getElementById("milestone100Quote").textContent;
+  launchFireworksFor5Seconds();
+  sfx.playHundredMedley();
+  speakVietnamese(quote, null, true);
+});
+
+document.getElementById("btnClose100").addEventListener("click", () => {
+  document.getElementById("milestone100Banner").classList.remove("show");
+  if (gamePhase === "playing" && sfx.enabled) sfx.startBgm();
+});
+
+document.getElementById("btnExit").addEventListener("click", () => {
+  stopCountdown();
+  sfx.stopBgm();
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+  gamePhase = "idle";
+  document.getElementById("celebrationBanner").classList.remove("show");
+  document.getElementById("milestone100Banner").classList.remove("show");
+  document.getElementById("timeoutBanner").classList.remove("show");
+  document.getElementById("welcomeStatus").textContent = "Bạn đã thoát màn chơi hiện tại. Nhấn BẮT ĐẦU CHƠI để chơi lại!";
+  document.getElementById("startOverlay").classList.remove("hidden");
+  showToast("Đã thoát màn chơi");
+});
+
+document.getElementById("btnSound").addEventListener("click", (e) => {
+  sfx.enabled = !sfx.enabled;
+  if (sfx.enabled) {
+    sfx.init();
+    if (gamePhase === "playing" || gamePhase === "solved") sfx.startBgm();
+  } else {
+    sfx.stopBgm();
+  }
+  e.target.textContent = sfx.enabled ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+});
+
+window.addEventListener("resize", resizeCanvas);
+
+document.getElementById("speedSelect").addEventListener("change", (e) => {
+  truckSpeedMultiplier = getTruckSpeedMultiplier();
+  const label = e.target.options[e.target.selectedIndex]?.textContent || "Đã cập nhật";
+  showToast(label);
+});
+
+truckSpeedMultiplier = getTruckSpeedMultiplier();
+applySelectedTimeLimit();
+rebuildDeck(true);
+resizeCanvas();
+loadSentenceAt(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
