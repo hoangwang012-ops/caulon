@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>CÂU LON XẾP CÂU TIẾNG ANH — 1020 Câu</title>
+<title>CÂU THÙNG XẾP CÂU TIẾNG ANH — 1020 Câu</title>
 <style>
   :root {
     --primary: #0284c7;
@@ -20,8 +20,7 @@
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-  }
-  html, body {
+  }  html, body {
     margin: 0;
     padding: 0;
     width: 100%;
@@ -454,10 +453,10 @@
 
     <div id="startOverlay">
       <div class="start-card">
-        <div class="start-title">CÂU LON XẾP CÂU TIẾNG ANH</div>
+        <div class="start-title">CÂU THÙNG XẾP CÂU TIẾNG ANH</div>
         <div class="start-desc">
-          • <b>Bước 1:</b> Các xe tải chở các lon từ tiếng Anh từ từ chạy qua trái. Chạm vào <b>1 chiếc xe</b> để chọn xe đó.<br/>
-          • <b>Bước 2:</b> Di chuyển <b>lưỡi câu</b> trên cao và thả xuống gắp từng lon theo đúng thứ tự câu, xếp lên <b>dây chuyền</b> đứng yên bên dưới.<br/>
+          • <b>Bước 1:</b> Các xe tải chở các thùng có từ tiếng Anh từ từ chạy qua trái. Chạm vào <b>1 chiếc xe</b> để chọn xe đó.<br/>
+          • <b>Bước 2:</b> Di chuyển <b>lưỡi câu</b> trên cao và thả xuống gắp từng thùng theo đúng thứ tự câu, xếp lên <b>dây chuyền</b> đứng yên bên dưới.<br/>
           • <b>Bước 3:</b> Khi đủ câu, nhấn vào <b>dây chuyền</b> để băng chuyền chạy chở câu hoàn chỉnh đi và ghi <b>+10 điểm</b>!
         </div>
         <div class="start-status" id="welcomeStatus">Sẵn sàng khởi động • 1020 câu (Cơ bản, Trung bình, Nâng cao)</div>
@@ -526,7 +525,7 @@ const SENTENCE_BANK = [{"level": "basic", "en": "I like apples.", "vi": "Tôi th
 
 const WIN_NOTES = [
   "Tuyệt vời! Băng chuyền đã vận chuyển câu hoàn chỉnh và ghi +10 điểm!",
-  "Rất chuẩn xác! Thao tác câu lon và xếp câu của bạn rất nhịp nhàng!",
+  "Rất chuẩn xác! Thao tác câu thùng và xếp câu của bạn rất nhịp nhàng!",
   "Làm tốt lắm! Tiếp tục câu đúng thứ tự để chinh phục mốc 100 điểm nhé!",
   "Rất mượt! Nhịp phản xạ của bạn đang lên tay từng chuyến xe!"
 ];
@@ -1199,7 +1198,7 @@ function beginStartFlow() {
   const statusEl = document.getElementById("welcomeStatus");
   statusEl.textContent = "Đang phát lời chào mừng và nhạc nền...";
 
-  const welcomeText = "Chào mừng bạn đến với trò chơi câu lon xếp câu tiếng Anh! Hãy chọn xe tải, điều khiển lưỡi câu gắp từng lon xếp lên dây chuyền và nhấn cho dây chuyền chạy nhé!";
+  const welcomeText = "Chào mừng bạn đến với trò chơi câu thùng xếp câu tiếng Anh! Hãy chọn xe tải, điều khiển lưỡi câu gắp từng thùng xếp lên dây chuyền và nhấn cho dây chuyền chạy nhé!";
   let started = false;
   const enterPlay = () => {
     if (started) return;
